@@ -1,19 +1,19 @@
-# Jak nasadit ERDDAP™ na Kubernetech
+# Jak nasadit ERDDAP™ na Kubernetes
 
-Nasazení ERDDAP™ na Kubernetech poskytuje škálovatelné a odolné prostředí pro váš datový server. Tato příručka pokrývá základní složky potřebné k hostiteli ERDDAP™ použití normy Kubernety se manifestují, včetně správy trvalého úložiště, nasazení aplikace, konfigurace sítě a generování nových dat XML přímo v rámci clusteru.
+Uvolnění ERDDAP™ na Kubernetes poskytuje škálovatelné, odolné prostředí pro váš datový server. Tato příručka se vztahuje na základní komponenty potřebné k umístění ERDDAP™ pomocí standardních souborů Kubernetes, včetně správy perzistentního úložiště, nasazení aplikace, konfigurování sítí a generování nových XML datových souborů přímo uvnitř clusteru.
 
 ## Předpoklady
-Než začnete, ujistěte se, že:
-- Běžící Kubernety
--  `kubectl` nainstalována a nakonfigurována pro komunikaci s vaším clusterem
-- Skladovací zařízení schopné vytvářet trvalé objemy (PV) 
+Než začnete, ujistěte se, že máte:
+- Běžící kubernetes cluster
+-  `kubectl` nainstalován a nakonfigurován pro komunikaci s clusterem
+- Zásobník pro skladování schopný vytvářet perzistentní objemy (Ventily) 
 - Vaše `setup.xml` a ` datasets.xml ` připraven k montáži
 -----
 
-## 1. Trvalé skladování (PVC) 
- ERDDAP™ vyžaduje trvalé ukládání pro udržení cache souborů, protokoly, a stav v celém modulu restartuje. Použití `PersistentníVolumeClaim`   (PVC) zajistí, že Váš `velkýRodič rodičů`   (kde ERDDAP™ ukládá své generované údaje) se neztratí, když se potopí modul. Tento objem lze také spojit s místem uložení dat, kde budou žít soubory se surovými daty.
+## 1. Perzistentní skladování (PVC) 
+ ERDDAP™ vyžaduje trvalé ukládání pro správu cache souborů, logů, a stav přes modul restartuje. Použití `PersistentVolumeClaim`   (PVC) zajistí, že `bigParentDirectory`   (kde ERDDAP™ ukládá svá generovaná data) není ztracen, pokud modul půjde dolů. Tento objem může být také spojen s umístěním vašeho úložiště dat, kde budou surové datové soubory žít.
 
-Vytvořit soubor s názvem `pvc.yaml` Takhle:
+Vytvořit soubor s názvem `pvc.yaml` takhle:
 ```yaml
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -28,22 +28,22 @@ spec:
       storage: 50Gi # Adjust based on your dataset sizes
 ```
 
-:::tip
- **Poznámka:** Váš poskytovatel úložiště bude muset nastavit objem nárok na Kubernetes cluster a dát vám `StorageClassName` než se k němu můžeš připojit.
+:::špička
+ **Poznámka:** Váš zásobník úložiště bude muset nastavit hlasitost nárok na kubernetes cluster a dát vám `SkladbaClassName` než se k němu připojíš.
 :::
 
-----
+-- --
 
-## 2. The ERDDAP™ Nasazení
-manifest nasazení řídí ERDDAP™ Pod sám. Doporučujeme použít oficiální erddap/erddap Docker obrázek s dlouhodobou podporou.
+## 2. ERDDAP™ Nasazení
+Manifest nasazení řídí ERDDAP™ Sám modul. Doporučujeme použít oficiální erddap / erddap Docker obrázek s dlouhodobou podporou.
 
-:::Informace
-Od listopadu 2026 [v2. 31, 3](https://github.com/erddap/erddap/pkgs/container/erddap) byla poslední verze. Je moudré občas se přemístit, aby se udržely bezpečnostní slabiny.
+:::info
+Od listopadu 2026 [v2.31.3](https://github.com/erddap/erddap/pkgs/container/erddap) byla poslední verze. Je moudré občas se znovu nasadit, aby bylo dosaženo bezpečnostních zranitelností.
 :::
 
-V této konfiguraci vstřikujeme klíčové proměnné prostředí, abychom zvládli nastavení časového pásma, zajistíme, aby měl Tomcat správná oprávnění ke čtení/zapsání pro objem úložiště, a řekneme ERDDAP™ jak správně směrovat URL při sezení za Kubernetes Ingress. Také namontujeme PVC na `/erddapData`   (výchozí `velkýRodič rodičů` ) . Od v2.31 běží vstupní bod obrazu `Chown - R` na `/usr/local/tomcat/content/erddap` a výstupy při selhání, takže pouze čtení ConfigMaps ( `setup.xml` , ` datasets.xml ` ) nemůže být namontován přímo tam. Místo toho `copy-config` init kontejner připojí ConfigMaps pod `/erddap-config` a kopie obou souborů do `obsah/erddap` objem před ERDDAP Kontejner začíná.
+V této konfiguraci vkládáme klíčové proměnné prostředí, abychom řešili nastavení časového pásma, zajistíme, aby Tomcat měl správná oprávnění ke čtení / zápisu pro objem úložiště, a řekneme ERDDAP™ jak správně směrovat URL, když sedí za Ingress Kubernetes. Také jsme namontovali PVC na `/ erddapData`   (výchozí `bigParentDirectory` ) Od v2.31 běží vstupní bod obrazu `chown -R` n `/ usr / lokální / tomcat / content / erddap` a vystoupí při selhání, takže ConfigMaps pouze pro čtení ( `setup.xml` , ` datasets.xml ` ) nelze tam montovat přímo. Místo toho `copy- config` init kontejner montuje KonfigMaps pod `/ erddap- config` a zkopíruje oba soubory do `obsah / erddap` objem před ERDDAP Kontejner začíná.
 
-Vytvořit soubor s názvem `nasazení.yaml` :
+Vytvořit soubor s názvem `Rozmístění.` :
 
 ```yaml
 apiVersion: apps/v1
@@ -144,23 +144,23 @@ spec:
         configMap:
           name: datasets-xml
 ```
--  **TZ** : Nastavuje časové pásmo pro server Tomcat a ERDDAP™ záznamy.
+-  **TZ** : Nastaví časové pásmo pro server Tomcat a ERDDAP™ záznamy.
 
--  **TOMCAT_USER_ID & TOMCAT_GROUP_ID** : Ve výchozím nastavení ERDDAP™ kontejner provozuje Tomcat jako specifický uživatel. Pokud je trvalý objem nainstalovaný do /erddapData vlastněn jiným uživatelským/skupinovým ID na vašem hostitelském úložišti, ERDDAP™ bude havarovat kvůli povolení odmítnutých chyb. Nastavení těchto proměnných nutí Tomcat běžet s odpovídajícími ID.
+-  **TOMCAT _ USER _ ID & TOMCAT _ GROUP _ ID** : Ve výchozím nastavení ERDDAP™ Kontejner vede Tomcat jako konkrétní uživatel. Pokud je trvalý objem namontovaný na / erddapData vlastněn jiným uživatelem / skupinou ID v hostitelském úložišti, ERDDAP™ bude havárie kvůli povolení odepřených chyb. Nastavení těchto proměnných Tomcat nutí běžet s odpovídajícími ID.
 
-    :::tip
-Najděte uživatele UID na serveru, kde je mount NFS takto: `id - u <your-user_name> ` . To vám vrátí číselnou hodnotu, kterou potřebujete.
+    :::špička
+Najděte si uživatelské UID na serveru, kde je montáž NFS takto: `id- u <your-user_name> ` . To vrátí numerickou hodnotu, kterou potřebujete.
     :::
 
--  ** ERDDAP _baseUrl & ERDDAP _baseHttps Url** : Kdy? ERDDAP™ běží v Kubernetech za službou a Ingress, Tomcat si myslí, že slouží provoz na localhost:8080. Tyto proměnné přepsat ERDDAP 's interní generování URL tak, aby odkazy (jako vaše vlastní logo nebo datové odkazy) správně se rozhodnete pro své veřejné jméno domény.
+-  ** ERDDAP _ baseUrl & ERDDAP _ baseHttpsurl** : Kdy ERDDAP™ Tomcat si myslí, že v Kubernetes za Service a Ingress, Tomcat si myslí, že slouží dopravu na místní hostitele: 8080. Tyto proměnné přepsat ERDDAP vnitřní URL generace tak, že odkazy (jako vaše vlastní logo nebo datové odkazy) správně vyřešit název domény, na kterou se obracíte.
 
 :::poznámka
-Pokud provozujete samostatné výrobní a QA prostředí, buďte opatrní při sdílení jediného PVC. Modifikace nebo mazání cachovaných dat v jednom prostředí okamžitě ovlivní to druhé. Zvládáme to pomocí překryvů pro QA a Production a přidávání podsložek pro každý překryv. To nám umožňuje testovat QA s QA soubory. XML před dotykem s nasazením výroby.
+Pokud provozujete samostatné prostředí výroby a QA, buďte opatrní při sdílení jednoho PVC. Upravování nebo mazání cachovaných dat v jednom prostředí bude mít okamžitý vliv na druhé. To zvládáme pomocí překryvů pro QA a Production a přidáním podsložek pro každý překryv. To nám umožňuje testovat na QA pomocí souborů QA. XML než se dotknete nasazení výroby.
 :::
 ---
 
-## 3. Síť: služba a ingres
-Odhalit váš ERDDAP™ Pod na webu, budete potřebovat službu pro trasu vnitřní cluster provozu, a Ingress, aby se váže k veřejné DNS jméno.
+## 3. Síť: Servis a Ingress
+Chcete-li odhalit svůj ERDDAP™ pod na web, potřebujete službu pro trasu vnitřní shlukování provozu, a Ingress vázat na veřejné DNS jméno.
 
 Vytvořit soubor s názvem `service.yaml` :
 ```yaml
@@ -178,7 +178,7 @@ spec:
       targetPort: 8080
 ```
 
-Vytvořit soubor s názvem `ingress.yaml` :
+Vytvořit soubor s názvem `ingres.yaml` :
 ```yaml
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -209,8 +209,8 @@ spec:
               name: http
 ```
 ---
-## 4. Správa prostředí s Kustomizou
-Jak vaše nasazení roste, správa jednotlivých souborů YAML pro různá prostředí (např. QA vs. výroba) se stává chybovým pronem. Kustomize umožňuje definovat konfiguraci "Base" a pak použít "Overlays" pro vylepšení nastavení pro konkrétní prostředí. V repozitáři GitHub organizujte tyto soubory takto:
+## 4. Správa prostředí s Kustomize
+Jak vaše nasazení roste, správa jednotlivých souborů YAML pro různá prostředí (např. QA vs. výroba) stane se náchylným k chybě. Kustomize vám umožní definovat konfiguraci "Base" a pak použít "Překryvy" pro dolaďování nastavení pro konkrétní prostředí. V úložišti GitHub uspořádejte soubory takto:
 
 ```text
 erddap/
@@ -234,10 +234,10 @@ erddap/
         └── kustomization.yaml
 ```
 
-Vytvořit `kustomization.yaml` soubor pro shromažďování všech zdrojů a mapování vlastních nastavení a souborů XML souborů. Tyhle přejdou do vaší ERDDAP™ Docker image při nasazení, takže můžete styl své ERDDAP™ záložka a přidání souborů dat z vašeho úložiště GitHub a zároveň `kustomize` zmapujte je k vašemu nasazení.
+Vytvořit `kustomizace.yaml` soubor shromažďovat všechny zdroje a mapovat vlastní nastavení a soubory XML. Tyto budou předány do vašeho ERDDAP™ Docker obrázek při nasazení, takže můžete styl ERDDAP™ page and add datasets from your GitHub repository while let `kustomizeName` zmapujte je do svého nasazení.
 
-#### Základna ( `base/kustomization.yaml` ) 
-Základní kustomizace jednoduše svazuje vaše základní zdroje sdílené přes překryvy. Udržujeme produkci. ` datasets.xml ` a `setup.xml` na základně a pouze aktualizovat po testování na QA.
+#### Základ ( `základna / kustomization.yaml` ) 
+Základní kustomizace jednoduše svazuje vaše hlavní zdroje sdílené přes překryvy. Pokračujeme v produkci. ` datasets.xml ` a `setup.xml` na základně a aktualizovat je pouze po testování na QA.
 
 ```yaml
 apiVersion: kustomize.config.k8s.io/v1beta1
@@ -259,40 +259,40 @@ The overlay points to the base and adds environment-specific changes to allow te
 
 Here's an example of the QA overlay that patches onto base:
 ```yaml
-apiVerze: kustomize.config.k8s.io/v1beta1
-druh: Kustomizace
-namespace: <your-erddap-namespace> 
+apiVersion: kustomize.config.k8s.io / v1beta1
+druh: Kustomization
+jmenný prostor: <your-erddap-namespace> 
 zdroje:
-- ../../base
-- ingress.yaml
-konfigurMapGenerator:
-- název: setup-xml
-chování: nahradit # Toto ovládání použije místní soubor nastavení s logem odkaz z QA URL.
-Soubory:
+- .. /.. / základna
+- ingres.yaml
+Konfigurátor MapGenerator:
+- Název: setup- xml
+chování: nahraďte # Tento přepis použije lokální soubor nastavení s odkazem na logo z URL QA.
+soubory:
   - setup.xml
-- název: datové soubory-xml
-chování: nahradit # Toto ovládání použije lokální soubory dat xml k aktualizaci souborů xml v nasazení QA.
-Soubory:
+- název: datasets- xml
+chování: nahradit # Tento přepis použije lokální soubory dat xml pro aktualizaci souborů xml v nasazení QA.
+soubory:
   -  datasets.xml 
 náplasti:
-- cesta: nasazení. Yaml
-namePrefix: qa-
-etikety:
-- zahrnují výběrčí: true
+- cesta: nasazení.
+namePrefix: q-
+štítky:
+- includeSelectors: true
 páry:
 prostředí: qa
 ```
 
 And here's the corresponding Production `kustomization`:
 ```yaml
-apiVerze: kustomize.config.k8s.io/v1beta1
-druh: Kustomizace
-namespace: <your-erddap-namespace> 
+apiVersion: kustomize.config.k8s.io / v1beta1
+druh: Kustomization
+jmenný prostor: <your-erddap-namespace> 
 zdroje:
-- ../../base
-- ingress.yaml
+- .. /.. / základna
+- ingres.yaml
 náplasti:
-- cesta: nasazení. Yaml
+- cesta: nasazení.
 ```
 
 :::info

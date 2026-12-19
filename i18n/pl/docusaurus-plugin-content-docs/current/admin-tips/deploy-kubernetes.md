@@ -1,6 +1,6 @@
 # Jak uruchomić ERDDAP™ na Kubernetes
 
-Wprowadzanie ERDDAP™ na Kubernetes zapewnia skalowalne, odporne środowisko dla serwera danych. Niniejszy przewodnik obejmuje zasadnicze elementy wymagane do przechowywania ERDDAP™ przy użyciu normy Kubernetes manifestuje się, w tym zarządzanie trwałym magazynowaniem, rozmieszczanie aplikacji, konfiguracja sieci i generowanie nowego zbioru danych XML bezpośrednio z wewnątrz klastra.
+Wprowadzanie ERDDAP™ na Kubernetes zapewnia skalowalne, odporne środowisko dla serwera danych. Niniejszy przewodnik obejmuje zasadnicze elementy wymagane do przechowywania ERDDAP™ korzystanie ze standardowych manifestów Kubernetes, w tym zarządzanie trwałym przechowywaniem, wdrażanie aplikacji, konfiguracja sieci i generowanie nowego zbioru danych XML bezpośrednio z wewnątrz klastra.
 
 ## Warunki wstępne
 Przed rozpoczęciem należy upewnić się, że:
@@ -29,12 +29,12 @@ spec:
 ```
 
 :::końcówka
- **Uwaga:** Twój rezerwator pamięci będzie musiał skonfigurować prawo do głośności na klastrze Kubernetes i dać Ci `StorageClassName` zanim się z nim połączysz.
+ **Uwaga:** Twoje rezerwy pamięci będzie musiał skonfigurować roszczenia wolumenu na klastrze Kubernetes i daje `StorageClassName` zanim się z nim połączysz.
 :::
 
 -
 
-## 2. W ERDDAP™ Wdrożenie
+## 2. ERDDAP™ Wdrożenie
 manifest wdrożeniowy zarządza ERDDAP™ Sam się poddam. Polecamy korzystanie z oficjalnego obrazu erddap / erddap Docker z długoterminowym wsparciem.
 
 :::info
@@ -146,21 +146,21 @@ spec:
 ```
 -  **TZ** : Ustawia strefę czasową serwera Tomcat i ERDDAP™ logi.
 
--  **TOMCAT _ USER _ ID & TOMCAT _ GROUP _ ID** : Domyślnie ERDDAP™ kontener obsługuje Tomcat jako konkretnego użytkownika. Jeżeli stała objętość zamontowana na / erddapData jest własnością innego identyfikatora użytkownika / grupy w systemie przechowywania danych hosta, ERDDAP™ będzie awarii z powodu odmowy zgody błędów. Ustawienie tych zmiennych zmusza Tomcata do działania z dopasowanymi identyfikatorami.
+-  **TOMCAT _ USER _ ID & TOMCAT _ GROUP _ ID** : Domyślnie ERDDAP™ kontener obsługuje Tomcat jako konkretnego użytkownika. Jeżeli trwały wolumen zamontowany na / erddapData jest własnością innego identyfikatora użytkownika / grupy w systemie pamięci hosta, ERDDAP™ będzie awarii z powodu odmowy zgody błędów. Ustawienie tych zmiennych zmusza Tomcata do działania z dopasowanymi identyfikatorami.
 
     :::końcówka
-Znajdź swój UID użytkownika na serwerze, gdzie montuje NFS: `id-u <your-user_name> ` . Zwraca wartość liczbową, której potrzebujesz.
+Znajdź swój UID użytkownika na serwerze, gdzie montuje NFS: `id-u <your-user_name> ` Zwraca wartość liczbową, której potrzebujesz.
     :::
 
--  ** ERDDAP _ baseUrl ERDDAP _ baseHttps Url** : Kiedy ERDDAP™ działa w Kubernetes za Serwisem i Ingresu, Tomcat myśli, że obsługuje ruch na localhost: 8080. Zmienne te nadrzędne ERDDAP wewnętrzne generowanie URL tak, że linki (jak własne logo lub odnośniki do zbioru danych) poprawnie rozwiązać do nazwy domeny zwracającej się do opinii publicznej.
+-  ** ERDDAP _ baseUrl ERDDAP _ baseHttpsUrl** : Kiedy ERDDAP™ działa w Kubernetes za Serwisu i Ingresu, Tomcat myśli, że obsługuje ruch na localhost: 8080. Zmienne te nadrzędne ERDDAP wewnętrzne generowanie URL tak, że linki (jak własne logo lub odnośniki do zbioru danych) poprawnie rozwiązać do nazwy domeny zwracającej się do opinii publicznej.
 
 :::Uwaga
-Jeśli prowadzisz oddzielną produkcję i środowiska QA, uważaj na dzielenie się pojedynczym PVC. Modyfikacja lub usunięcie danych buforowanych w jednym środowisku natychmiast wpłynie na inne. Zarządzamy tym za pomocą nakładek wdrożeniowych dla QA i Production oraz dodawania podfolderów dla każdej nakładki. Pozwala to na testowanie na QA za pomocą zbiorów danych QA. XML przed dotknięciem wdrożenia produkcji.
+Jeśli prowadzisz oddzielną produkcję i środowiska QA, uważaj na dzielenie się pojedynczym PVC. Modyfikowanie lub usuwanie danych buforowanych w jednym środowisku będzie miało natychmiastowy wpływ na inne. Zarządzamy tym za pomocą nakładek wdrożeniowych dla QA i Production oraz dodawania podfolderów dla każdej nakładki. Pozwala to na testowanie na QA za pomocą zbiorów danych QA. XML przed dotknięciem wdrożenia produkcji.
 :::
 ---
 
-## 3. Networking: Serwis i Ingress
-Aby odsłonić swoje ERDDAP™ pod do sieci, potrzebujesz Service do trasy wewnętrznego ruchu klastrów, i Ingress, aby powiązać go z publiczną nazwą DNS.
+## 3. Sieć: Serwis i Ingress
+Aby odsłonić swoje ERDDAP™ pod do sieci internetowej, trzeba Service do trasy wewnętrznego ruchu klastrów, i Ingresu, aby powiązać go z publiczną nazwą DNS.
 
 Utwórz nazwany plik `service.yaml` :
 ```yaml
@@ -234,9 +234,9 @@ erddap/
         └── kustomization.yaml
 ```
 
-Utwórz `kustomization.yaml` plik do zbierania wszystkich zasobów i mapowania własnych ustawień i zbiorów danych plików XML. Będą one przekazywane do ERDDAP™ Zdjęcie Docker po uruchomieniu, dzięki czemu można styl ERDDAP™ strona i dodawanie zbiorów danych z repozytorium GitHub `kustomize` Zidentyfikuj je do swojego rozmieszczenia.
+Utwórz `kustomization.yaml` plik do zbierania wszystkich zasobów i mapowania własnych ustawień i zbiorów danych XML. Będą one przekazywane do ERDDAP™ Zdjęcie Docker po uruchomieniu, dzięki czemu można styl ERDDAP™ strona i dodawanie zbiorów danych z repozytorium GitHub `kustomize` Zidentyfikuj je do swojego rozmieszczenia.
 
-#### Podstawa ( `Base / kustomization.yaml` ) 
+#### Podstawa ( `base / kustomization.yaml` ) 
 Podstawy kustomizacji po prostu łączy swoje podstawowe zasoby dzielone przez nakłady. Utrzymujemy produkcję. ` datasets.xml ` oraz `setup.xml` w bazie i tylko uaktualnić je po testach na QA.
 
 ```yaml
@@ -267,15 +267,15 @@ zasoby:
 - ingress.yaml
 ConfigMapGenerator:
 - nazwa: setup- xml
-zachowanie: zastąpić # To nadpisanie użyje lokalnego pliku konfiguracyjnego z linkiem logo z URL QA.
+zachowanie: zastąp # To nadpisanie użyje lokalnego pliku konfiguracyjnego z linkiem logo z adresu URL QA.
 pliki:
   - setup.xml
 - nazwa: datasets- xml
-zachowanie: zastąpić # To nadpisanie użyje lokalnych zbiorów danych xml do aktualizacji zbiorów danych xml w wdrożeniu QA.
+zachowanie: zastąp # To nadpisanie użyje lokalnych zbiorów danych xml do aktualizacji zbiorów danych xml w wdrożeniu QA.
 pliki:
   -  datasets.xml 
 plastry:
-- ścieżka: rozmieszczenie. yaml
+- path: deployment.yaml
 Nazwa Prefix: q-
 etykiety:
 - includeSelectory: true
@@ -292,7 +292,7 @@ zasoby:
 - .. /.. / baza
 - ingress.yaml
 plastry:
-- ścieżka: rozmieszczenie. yaml
+- path: deployment.yaml
 ```
 
 :::info

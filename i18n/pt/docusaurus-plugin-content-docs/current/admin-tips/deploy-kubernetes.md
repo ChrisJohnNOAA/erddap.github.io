@@ -1,19 +1,19 @@
-# Como Deplorar ERDDAP™ em Kubernetes
+# Como Implantar ERDDAP™ em Kubernetes
 
-Implantação ERDDAP™ em Kubernetes fornece um ambiente escalável e resistente para o seu servidor de dados. Este guia cobre os componentes essenciais necessários para hospedar ERDDAP™ usando padrão Kubernetes se manifesta, incluindo o gerenciamento de armazenamento persistente, a implantação do aplicativo, a configuração de rede e a geração de novos XML de conjuntos de dados diretamente a partir do cluster.
+Implementação ERDDAP™ no Kubernetes oferece um ambiente escalável e resistente para o seu servidor de dados. Este guia abrange os componentes essenciais necessários para o acolhimento ERDDAP™ usando os manifestos padrão do Kubernetes, incluindo gerenciar o armazenamento persistente, implantar o aplicativo, configurar a rede e gerar novos XMLs de conjuntos de dados diretamente do cluster.
 
 ## Pré-requisitos
-Antes de começar, certifique-se de ter:
-- Um cluster de Kubernetes em execução
--  `kubect.` instalado e configurado para se comunicar com seu cluster
-- Um provedor de armazenamento capaz de criar Volumes Persistentes (PVs) 
-- Tu és `setup.xml` e ` datasets.xml ` pronto para ser montado
-- Não.
+Antes de começar, certifique-se de que tem:
+- Um conjunto Kubernetes em execução
+-  `kubectl` instalado e configurado para comunicar com o seu cluster
+- Um fornecedor de armazenamento capaz de criar volumes persistentes (PVs) 
+- Sua `setup.xml` e ` datasets.xml ` pronto para ser montado
+------
 
 ## 1. Armazenamento persistente (PVC) 
- ERDDAP™ requer armazenamento persistente para manter arquivos de cache, logs e estado através de reinicializações pod. Usando um `PersistenteVolumeClaim`   (PVC) garante que seu `Diretriz de grande porte`   (Onde? ERDDAP™ armazena seus dados gerados) não está perdido se uma cápsula cair. Este volume também pode ser ligado ao seu local de armazenamento de dados onde os arquivos de dados brutos irão viver.
+ ERDDAP™ requer armazenamento persistente para manter arquivos de cache, logs e estado em todo o pod reinicia. Utilizar um `Volume persistenteClaim`   (PVC) garante que a sua `BigPaentDirectory`   (em que ERDDAP™ armazena seus dados gerados) Não se perde se uma cápsula cair. Este volume também pode ser ligado ao seu local de armazenamento de dados onde os arquivos de dados brutos irão viver.
 
-Criar um arquivo chamado `pvc.yaml` assim:
+Criar um ficheiro chamado `pvc.yaml` Assim:
 ```yaml
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -28,22 +28,22 @@ spec:
       storage: 50Gi # Adjust based on your dataset sizes
 ```
 
-:::ponta da ponta
- **Nota:** Seu provedor de armazenamento precisará configurar a reivindicação de volume no cluster Kubernetes e dar-lhe o `armazenamentoClassName` antes que você possa se conectar a ele.
+:::dica
+ **Nota:** Seu fornecedor de armazenamento precisará configurar a reivindicação de volume no cluster Kubernetes e dar-lhe o `storageClassName` Antes que possas ligar-te a ela.
 :::
 
-----
+-----
 
-## 2. O ERDDAP™ Distribuição
-O manifesto de implantação gerencia o ERDDAP™ pod-se. Recomendamos usar a imagem oficial do erddap/erddap Docker com suporte a longo prazo.
+## 2. A ERDDAP™ Implantação
+O manifesto de implantação gere o ERDDAP™ Pod em si. Recomendamos o uso da imagem oficial erddap/erddap Docker com suporte a longo prazo.
 
 :::info
-A partir de novembro 2026, [V.3.](https://github.com/erddap/erddap/pkgs/container/erddap) foi a última versão. É aconselhável re-deplorar ocasionalmente para manter-se com vulnerabilidades de segurança.
+Desde Novembro de 2026, [v2.31.3](https://github.com/erddap/erddap/pkgs/container/erddap) foi a última versão. É sábio voltar a trabalhar ocasionalmente para acompanhar as vulnerabilidades de segurança.
 :::
 
-Nesta configuração, injetamos variáveis de ambiente chave para lidar com configurações de fuso horário, asseguramos que a Tomcat tenha as permissões de leitura/escrita corretas para o volume de armazenamento e digamos ERDDAP™ como direcionar corretamente URLs quando sentado atrás de um Kubernetes Ingress. Nós também montamos o PVC para `/erddapData`   (o padrão `Diretriz de grande porte` ) . Desde v2.31 o ponto de entrada da imagem é executado `corcunda -R` sobre `/usr/local/tomcat/content/erddap` e sai no fracasso, então o somente leitura ConfigMaps ( `setup.xml` , ` datasets.xml ` ) não pode ser montado lá diretamente. Em vez disso, um `copy-config` init container monta os ConfigMaps sob `/erddap-config` e copia ambos os arquivos para `conteúdo/erddap` volume antes do ERDDAP O recipiente começa.
+Nesta configuração, injetamos variáveis de ambiente chave para lidar com as configurações de fuso horário, asseguramos que Tomcat tenha as permissões de leitura/escrita corretas para o volume de armazenamento e informamos ERDDAP™ como encaminhar corretamente URLs quando sentado atrás de uma entrada do Kubernetes. Nós também montamos o PVC para `/erddapData`   (o padrão `BigPaentDirectory` ) . Desde v2.31 o ponto de entrada da imagem é executado `chown - R` ligado `/usr/local/tomcat/content/erddap` e sai ao falhar, então o ConfigMaps somente para leitura ( `setup.xml` , ` datasets.xml ` ) não pode ser montado lá diretamente. Em vez disso, `cópia- configuração` init container monta o ConfigMaps sob `/erddap-config` e copia ambos os arquivos para o `conteúdo/erddap` volume antes da ERDDAP O contentor começa.
 
-Criar um arquivo chamado `deployment.yaml` :
+Criar um ficheiro chamado `implantation.yaml` :
 
 ```yaml
 apiVersion: apps/v1
@@ -144,25 +144,25 @@ spec:
         configMap:
           name: datasets-xml
 ```
--  **TZ** : Define o fuso horário para o servidor Tomcat e ERDDAP™ Registos.
+-  **TZ** : Define o fuso horário para o servidor Tomcat e ERDDAP™ logs.
 
--  **TOMCAT_USER_ID & TOMCAT_GROUP_ID** : Por padrão, o ERDDAP™ O recipiente executa Tomcat como um usuário específico. Se o volume persistente montado em /erddapData é de propriedade de um ID de usuário/grupo diferente em seu sistema de armazenamento de host, ERDDAP™ irá falhar devido à permissão negada erros. Definir essas variáveis força Tomcat a correr com os IDs correspondentes.
+-  **TOMCAT USER ID & TOMCAT GROUP ID** : Por padrão, o ERDDAP™ contêiner roda Tomcat como um usuário específico. Se o volume persistente montado em /erddapData for de propriedade de um ID de usuário/grupo diferente no seu sistema de armazenamento host, ERDDAP™ irá falhar devido à permissão negada erros. A configuração destas variáveis obriga o Tomcat a correr com os IDs correspondentes.
 
-    :::ponta da ponta
-Encontre seu usuário UID no servidor onde a montagem NFS é assim: `Id -u <your-user_name> ` . Isso retornará o valor numérico que você precisa.
+    :::dica
+Encontre seu usuário UID no servidor onde a montagem NFS é assim: `id - u <your-user_name> ` . Isto irá devolver o valor numérico de que necessita.
     :::
 
--  ** ERDDAP _baseUrl &gt; ERDDAP _baseHttps Url.** : Quando ERDDAP™ corre em Kubernetes por trás de um Serviço e uma entrada, Tomcat acha que está servindo tráfego no localhost:8080. Essas variáveis substituem ERDDAP 's geração de URL interna para que os links (como seu logotipo personalizado ou links de dataset) resolva corretamente o seu nome de domínio público.
+-  ** ERDDAP baseUrl & ERDDAP baseHttpsUrl** : Quando ERDDAP™ corre em Kubernetes atrás de um serviço e uma entrada, Tomcat pensa que está servindo o tráfego em localhost:8080. Estas variáveis sobrepõem- se ERDDAP geração interna de URL para que links (como seu logotipo personalizado ou links de dataset) resolver corretamente para o seu nome de domínio voltado para o público.
 
-:::Nota
-Se você estiver executando ambientes de produção e QA separados, seja cauteloso em compartilhar um único PVC. Modificar ou excluir dados armazenados em um ambiente afetará imediatamente o outro. Nós gerenciamos isso usando sobreposições de implantação para QA e Produção e adicionando subpastas para cada sobreposição. Isso nos permite testar no QA com um conjunto de dados QA. XML antes de tocar na implantação de produção.
+:::nota
+Se você estiver executando ambientes separados de Produção e QA, tenha cuidado em compartilhar um único PVC. Modificar ou excluir dados em cache em um ambiente afetará imediatamente o outro. Nós gerenciamos isso usando sobreposições de implantação para QA e Produção e adicionando subpastas para cada sobreposição. Isso nos permite testar em QA com um conjunto de dados QA. XML antes de tocar na implantação da produção.
 :::
 ---
 
-## 3. Rede: Serviço e Ingresso
-Para expor o seu ERDDAP™ pod para a web, você precisa de um Serviço para direcionar o tráfego interno do cluster, e uma entrada para a vincular a um nome de DNS público.
+## 3. Rede: Serviço e entrada
+Para expor o seu ERDDAP™ pod para a web, você precisa de um serviço para direcionar tráfego de cluster interno, e uma entrada para ligá-lo a um nome DNS público.
 
-Criar um arquivo chamado `serviço.yaml` :
+Criar um ficheiro chamado `service.yaml` :
 ```yaml
 apiVersion: v1
 kind: Service
@@ -178,7 +178,7 @@ spec:
       targetPort: 8080
 ```
 
-Criar um arquivo chamado `ingress.yaml` :
+Criar um ficheiro chamado `ingress.yaml` :
 ```yaml
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -209,8 +209,8 @@ spec:
               name: http
 ```
 ---
-## 4. Gerenciamento de ambientes com Kustomize
-À medida que sua implantação cresce, gerenciando arquivos YAML individuais para diferentes ambientes (por exemplo, QA vs. Produção) torna-se propenso a erros. O Kustomize permite definir uma configuração "Base" e, em seguida, aplicar "Overlays" para ajustar configurações para ambientes específicos. No seu repositório GitHub, organize os arquivos da seguinte forma:
+## 4. Gerenciando Ambientes com Kustomize
+À medida que sua implantação cresce, gerenciando arquivos YAML individuais para diferentes ambientes (Por exemplo, QA vs. Produção) torna-se propensa a erros. Kustomize permite que você defina uma configuração de "Base" e então aplique "Overlays" para ajustar configurações para ambientes específicos. No seu repositório GitHub, organize os arquivos da seguinte forma:
 
 ```text
 erddap/
@@ -234,10 +234,10 @@ erddap/
         └── kustomization.yaml
 ```
 
-Criar `kustomization.yaml` arquivo para coletar todos os recursos e mapear sua configuração personalizada e conjuntos de dados arquivos XML. Estes serão passados para o seu ERDDAP™ Imagem do docker quando implantado para que você possa estilo seu ERDDAP™ página e adicione conjuntos de dados do seu repositório GitHub ao deixar `kustomize` mapeá-los para sua implantação.
+Criar o `kustomization.yaml` arquivo para coletar todos os recursos e mapear sua configuração personalizada e conjuntos de dados arquivos XML. Estes serão passados para o seu ERDDAP™ Acoplagem de imagem quando implantado para que você possa estilizar sua ERDDAP™ página e adicionar conjuntos de dados do seu repositório GitHub ao deixar `kustomize` Mapeá-los para a sua implantação.
 
 #### Base ( `base/kustomization.yaml` ) 
-A kustomização base simplesmente empacota seus recursos principais compartilhados através das sobreposições. Mantemos a produção ` datasets.xml ` e `setup.xml` na base e apenas atualizá-los após testes no QA.
+O kustomization base simplesmente agrupa seus recursos principais compartilhados através das sobreposições. Nós mantemos a produção ` datasets.xml ` e `setup.xml` em base e apenas atualizá-los após testes em QA.
 
 ```yaml
 apiVersion: kustomize.config.k8s.io/v1beta1
@@ -259,40 +259,40 @@ The overlay points to the base and adds environment-specific changes to allow te
 
 Here's an example of the QA overlay that patches onto base:
 ```yaml
-apiVersão: kustomize.config.k8s.io/v1beta1
-tipo: Kustomization
-namespace: <your-erddap-namespace> 
+apiVersion: kustomize.config.k8s.io/v1beta1
+tipo: Kustomização
+espaço de nomes: <your-erddap-namespace> 
 recursos:
-- .././base
+- ../../base
 - ingress.yaml
 configMapGenerator:
-- nome: setup-xml
-comportamento: substituir # Esta substituição usará o arquivo de configuração local com o link do logotipo da URL QA.
-arquivos:
+- nome: setup- xml
+comportamento: substituir # Esta substituição irá usar o arquivo de configuração local com o link de logotipo do URL QA.
+ficheiros:
   - setup.xml
 - nome: datasets-xml
-comportamento: substituir # Esta substituição usará os conjuntos de dados locais xml para atualizar os conjuntos de dados xml na implementação QA.
-arquivos:
+comportamento: substituir # Esta substituição irá usar os conjuntos de dados locais xml para atualizar os conjuntos de dados xml na implantação de QA.
+ficheiros:
   -  datasets.xml 
-patches:
-- path: implantação. Sim.
-namePrefix: qa-
-etiquetas:
-- includeSelectors: true
+alterações:
+- caminho: implantation. yaml
+nomePrefix: qa-
+rótulos:
+- includeSeletores: true
 pares:
 ambiente: qa
 ```
 
 And here's the corresponding Production `kustomization`:
 ```yaml
-apiVersão: kustomize.config.k8s.io/v1beta1
-tipo: Kustomization
-namespace: <your-erddap-namespace> 
+apiVersion: kustomize.config.k8s.io/v1beta1
+tipo: Kustomização
+espaço de nomes: <your-erddap-namespace> 
 recursos:
-- .././base
+- ../../base
 - ingress.yaml
-patches:
-- path: implantação. Sim.
+alterações:
+- caminho: implantation. yaml
 ```
 
 :::info

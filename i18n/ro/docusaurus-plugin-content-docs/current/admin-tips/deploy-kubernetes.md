@@ -1,6 +1,6 @@
 # Cum să vă desfăşuraţi ERDDAP™ privind Kubernetes
 
-Desfăşurarea ERDDAP™ pe Kubernetes oferă un mediu scalabil, rezistent pentru serverul de date. Acest ghid acoperă componentele esențiale necesare gazduirii ERDDAP™ utilizând standardul Kubernetes se manifestă, inclusiv gestionarea stocării persistente, implementarea aplicației, configurarea rețelelor și generarea de noi XML-uri de seturi de date direct din cadrul grupului.
+Desfăşurarea ERDDAP™ pe Kubernetes oferă un mediu scalabil, rezistent pentru serverul de date. Acest ghid acoperă componentele esențiale necesare gazduirii ERDDAP™ utilizarea manifestelor standard Kubernetes, inclusiv gestionarea stocării persistente, implementarea aplicației, configurarea rețelelor și generarea de noi XML-uri de set direct din cadrul grupului.
 
 ## Precondiții
 Înainte de a începe, asiguraţi-vă că aveţi:
@@ -29,19 +29,19 @@ spec:
 ```
 
 :::tip
- **Notã:** Furnizorul de stocare va trebui să stabilească cererea de volum pe grupul Kubernetes și să vă dea `clasă de stocareName` înainte de a vă putea conecta la ea.
+ **Notã:** Furnizorul de stocare va trebui să stabilească cererea de volum pe grupul Kubernetes și vă oferă `clasă de stocareName` înainte să te poţi conecta la el.
 :::
 
--...
+----
 
-## 2. ă ERDDAP™ Desfăşurare
+## 2. ERDDAP™ Desfăşurare
 Manifestul de desfășurare gestionează ERDDAP™ capsula în sine. Vă recomandăm să utilizați imaginea oficială erddap/erddap Docker cu suport pe termen lung.
 
 :::info
-În noiembrie 2026, [v2.31.3](https://github.com/erddap/erddap/pkgs/container/erddap) a fost ultima versiune. Este înţelept să te reangajezi ocazional pentru a ţine pasul cu vulnerabilităţile de securitate.
+În noiembrie 2026, [v2.31.3](https://github.com/erddap/erddap/pkgs/container/erddap) a fost ultima versiune. Este înțelept să se re-deplaseze ocazional pentru a ține pasul cu vulnerabilități de securitate.
 :::
 
-În această configurație, vom injecta variabile cheie de mediu pentru a gestiona setările fusului orar, asigurați-vă că Tomcat are permisiunile corecte de citire/scriere pentru volumul de stocare, și spune ERDDAP™ cum să rutați corect URL-uri atunci când stați în spatele unui Kubernetes Ingress. Am monta, de asemenea, PVC la `/erddapData`   (implicit `Big ParentDirectory` ) . Deoarece v2.31 punctul de intrare imagine ruleaza `Chown - R` privind `/usr/local/tomcat/content/erddap` și ieșiri pe eșec, astfel încât doar citit ConfigMaps ( `setup.xml` , ` datasets.xml ` ) nu poate fi montat acolo direct. În schimb, o `copie-config` containerul init pune ConfigMaps sub `/erddap-config` şi copii ambele fişiere în `conținut/erddap` volum înainte de ERDDAP Începe containerul.
+În această configurație, vom injecta variabile de mediu cheie pentru a gestiona setările fusului orar, asigurați-vă că Tomcat are permisiunile corecte de citire/scriere pentru volumul de stocare, și spune ERDDAP™ cum să rutați corect URL-uri atunci când stați în spatele unui Kubernetes Ingress. Am monta, de asemenea, PVC la `/erddapData`   (implicit `Big ParentDirectory` ) . Din moment ce v2.31 punctul de intrare imagine ruleaza `Chown - R` privind `/usr/local/tomcat/content/erddap` și ieșiri pe eșec, astfel încât doar citit ConfigMaps ( `setup.xml` , ` datasets.xml ` ) nu poate fi montat acolo direct. În schimb, o `copie-config` containerul init pune ConfigMaps sub `/erddap-config` şi copii ambele fişiere în `conținut/erddap` volumul înainte de ERDDAP Începe containerul.
 
 Creează un fișier numit `implementare. yaml` :
 
@@ -146,21 +146,21 @@ spec:
 ```
 -  **TZ** : Setează fusul orar pentru serverul Tomcat și ERDDAP™ buşteni.
 
--  **TOMCAT_USER_ID & TOMCAT_GROUP_ID** : În mod implicit, ERDDAP™ Containerul rulează Tomcat ca un anumit utilizator. În cazul în care volumul persistent montat la /erddapData este deținută de un alt utilizator/grup ID pe sistemul de stocare gazdă, ERDDAP™ se va prăbuşi din cauza permisiunii de a refuza erorile. Setarea acestor variabile obligă Tomcat să ruleze cu ID-uri de potrivire.
+-  **TOMCAT USER ID & TOMCAT GROUP ID** : În mod implicit, ERDDAP™ Containerul rulează Tomcat ca un anumit utilizator. În cazul în care volumul persistent montat la /erddapData este deținută de un alt utilizator / grup ID-ul pe sistemul de stocare gazdă, ERDDAP™ se va prăbuşi din cauza permisiunii de a refuza erorile. Setarea acestor variabile obligă Tomcat să ruleze cu ID-uri de potrivire.
 
     :::tip
-Găsiți IUD-ul utilizatorului pe serverul unde mount-ul NFS este așa: `id-u <your-user_name> ` . Asta îţi va înapoia valoarea numerică de care ai nevoie.
+Găsiți IUD-ul utilizatorului pe serverul unde mount-ul NFS este așa: `I - u <your-user_name> ` Asta îţi va reda valoarea numerică de care ai nevoie.
     :::
 
--  ** ERDDAP _baseUrl & ERDDAP _baseHttps Url** : Când ERDDAP™ Rulează în Kubernetes în spatele unui Serviciu și o Ingress, Tomcat crede că este de servire trafic pe localhost:8080. Aceste variabile suprascrie ERDDAP Generarea internă a URL-ului, astfel încât link-urile (cum ar fi logo-ul personalizat sau link-uri de set de date) rezolva corect la numele de domeniu cu care se confruntă publicul.
+-  ** ERDDAP baseUrl & ERDDAP baseHttpsUrl** : Când ERDDAP™ Rulează în Kubernetes în spatele unui Serviciu și un Ingress, Tomcat crede că este de servire trafic pe localhost:8080. Aceste variabile suprascrie ERDDAP Generarea URL-ului intern, astfel încât link-urile (cum ar fi logo-ul personalizat sau link-uri de set de date) rezolva corect la numele de domeniu cu care se confruntă publicul.
 
 :::nota
-Dacă sunteți difuzate medii diferite de producție și QA, fiți precauți cu privire la partajarea unui singur PVC. Modificarea sau ștergerea datelor cache într-un mediu va afecta imediat celălalt. gestionăm acest lucru folosind straturi de implementare pentru QA și Producție și adăugând subdosare pentru fiecare suprapunere. Acest lucru ne permite să testăm QA cu un set de date QA. XML înainte de a atinge desfășurarea producției.
+Dacă sunteți difuzate medii diferite de producție și QA, fiți precauți cu privire la partajarea unui singur PVC. Modificarea sau ștergerea datelor cache într-un mediu va afecta imediat celălalt. gestionăm acest lucru folosind suprafeţe de implementare pentru QA şi Producţie şi adăugând subdosare pentru fiecare suprapunere. Acest lucru ne permite să testăm QA cu un set de date QA. XML înainte de a atinge desfășurarea producției.
 :::
 ---
 
 ## 3. Networking: Service and Ingress
-Pentru a expune dvs. ERDDAP™ pod la web, aveți nevoie de un serviciu pentru a ruta traficul intern grup, și un Ingress să-l lega de un nume public DNS.
+Pentru a expune dvs. ERDDAP™ pod la web, aveți nevoie de un serviciu pentru a ruta traficul intern grup, și o Ingress pentru a lega-l la un nume public DNS.
 
 Creează un fișier numit `service.yaml` :
 ```yaml
@@ -210,7 +210,7 @@ spec:
 ```
 ---
 ## 4. Gestionarea mediilor cu Kustomize
-Pe măsură ce implementarea dumneavoastră crește, gestionarea de fișiere individuale YAML pentru diferite medii (De exemplu, QA vs. Producție) devine predispusă la erori. Kustomize vă permite să definiţi o configuraţie "Base" şi apoi să aplicaţi "Overlays" pentru a modifica setările pentru medii specifice. În depozitul GitHub, organizați fișierele după cum urmează:
+Pe măsură ce implementarea dumneavoastră crește, gestionarea de fișiere individuale YAML pentru diferite medii (De exemplu, QA vs. Producție) devine predispus la erori. Kustomize vă permite să definiţi o configuraţie "Base" şi apoi să aplicaţi "Overlays" pentru a modifica setările pentru medii specifice. În depozitul GitHub, organizați fișierele după cum urmează:
 
 ```text
 erddap/
@@ -237,7 +237,7 @@ erddap/
 Creează `kustomization.yaml` fișier pentru a colecta toate resursele și harta setările personalizate și seturile de date fișiere XML. Acestea vor fi trecut în dumneavoastră ERDDAP™ Docker imagine atunci când sunt implementate astfel încât să puteți stil ERDDAP™ pagină și adăugați seturi de date din depozitul GitHub în timp ce lăsați `kustomize` Hartă-le până la desfăşurarea ta.
 
 #### Baza ( `bază/kustomization.yaml` ) 
-Kustomizarea de bază pur și simplu grupează resursele de bază partajate pe suprafeţe. Păstrăm producţia. ` datasets.xml ` şi `setup.xml` în bază și actualizează acestea numai după testarea pe QA.
+Kustomizarea de bază pur și simplu grupează resursele de bază partajate peste suprafeţe. Păstrăm producţia. ` datasets.xml ` şi `setup.xml` în bază și actualizează acestea numai după testarea pe QA.
 
 ```yaml
 apiVersion: kustomize.config.k8s.io/v1beta1
@@ -275,7 +275,7 @@ comportament: înlocui # Această suprascriere va utiliza seturi de date locale 
 fișiere:
   -  datasets.xml 
 plasturi:
-- calea: desfăşurare. yaml
+- cale: implementare.yaml
 namePrefix: qa-
 etichete:
 - include alegătorii: adevărat
@@ -292,7 +292,7 @@ resurse:
 - .././bază
 - ingress.yaml
 plasturi:
-- calea: desfăşurare. yaml
+- cale: implementare.yaml
 ```
 
 :::info

@@ -1,6 +1,6 @@
 # Conas a Imlonnú ERDDAP™ ar Kubernets
 
-Amharc ar gach eolas ERDDAP™ ar Kubernetes Soláthraíonn scalable, timpeallacht athléimneach do do fhreastalaí sonraí. Clúdaíonn an treoir seo na comhpháirteanna riachtanacha is gá a óstáil ERDDAP™ ag baint úsáide as caighdeán Taispeánann Kubernetes, lena n-áirítear stóráil leanúnach a bhainistiú, an t-iarratas a úsáid, líonrú a chumadh, agus XMLanna tacar sonraí nua a ghiniúint go díreach ó laistigh den chnuasach.
+Amharc ar gach eolas ERDDAP™ ar Kubernetes Soláthraíonn scalable, timpeallacht athléimneach do do fhreastalaí sonraí. Clúdaíonn an treoir na comhpháirteanna riachtanacha is gá a óstáil ERDDAP™ ag baint úsáide as Kubernetes caighdeánach manifests, lena n-áirítear stóráil leanúnach a bhainistiú, a imscaradh an t-iarratas, líonraithe chumrú, agus a ghiniúint XMLs tacar sonraí nua go díreach ó laistigh den bhraisle.
 
 ## Réamhriachtanas
 Sula dtosaíonn tú, déan cinnte go bhfuil tú:
@@ -10,7 +10,7 @@ Sula dtosaíonn tú, déan cinnte go bhfuil tú:
 - Do chuid oibre `crios fuar: aon sonraí` agus ` datasets.xml ` réidh le bheith suite
 --
 
-## 1. Stóráil Persistent (PVC PVC) 
+## 1. Stóráil atá ann (PVC PVC) 
  ERDDAP™ Éilíonn stóráil leanúnach a choimeád ar bun comhaid taisce, logs, agus stáit ar fud atosú pod. Ag baint úsáide as `Seirbhís do Chustaiméirí`   (PVC PVC) cinnte go bhfuil do `Treoir do Thuismitheoirí`   (i gcás ERDDAP™ siopaí a sonraí a ghintear) nach bhfuil caillte má théann pod síos. Is féidir an méid seo a nascadh freisin le do shuíomh stórála sonraí ina mbeidh na comhaid sonraí amh ina gcónaí.
 
 Cruthaigh comhad ainmnithe `cineál gas: in airde` mar sin:
@@ -29,19 +29,19 @@ spec:
 ```
 
 :::cineál gas: in airde
- **Tabhair faoi deara:** Ní mór do do sholáthróir stórála an t-éileamh toirte a bhunú ar bhraisle Kubernetes agus an t-éileamh a thabhairt duit `taiseachas aeir: fliuch` sular féidir leat ceangal leis.
+ **Tabhair faoi deara:** Ní mór do do sholáthróir stórála an t-éileamh toirte a bhunú ar bhraisle Kubernetes agus an t-éileamh a thabhairt duit `riachtanais uisce: measartha` sular féidir leat ceangal leis.
 :::
 
 --
 
-## 2. 2. 2. An bhfuil ERDDAP™ tréimhse saoil: ilbhliantúil
+## 2. An ERDDAP™ tréimhse saoil: ilbhliantúil
 Bainistíonn an léiriú Imscaradh na ERDDAP™ pod féin. Molaimid ag baint úsáide as an erddap oifigiúil / erddap Docker íomhá le tacaíocht fadtéarmach.
 
 :::info
 Ó mhí na Samhna 2026, [v2.31.3](https://github.com/erddap/erddap/pkgs/container/erddap) Bhí an leagan is déanaí. Tá sé ciallmhar ath-imlonnú ó am go chéile a choinneáil suas le le leochaileachtaí slándála.
 :::
 
-Sa chumraíocht, instealladh againn athróg timpeallacht eochair a láimhseáil suímh crios ama, a chinntiú go bhfuil Tomcat na ceadanna a léamh / scríobh ceart le haghaidh an toirt stórála, agus a insint ERDDAP™ conas URLanna bealach i gceart nuair a suí taobh thiar de Kubernetes Ingress. Táimid mount freisin ar an PVC a `Sonraí Táirge`   (taiseachas aeir: fliuch `Treoir do Thuismitheoirí` ) . Ós rud é v2.31 Ritheann an iontráilphointe íomhá `bláthanna cumhra: cumhráin` ar aghaidh `/ úsáid tírdhreach: coimeádán, flowerbed, teorann` agus bealaí amach ar teip, mar sin an léamh-amháin ConfigMaps ( `crios fuar: aon sonraí` , ` datasets.xml ` ) Ní féidir a bheith suite ann go díreach. Ina áit sin, a `cóip-mhuinín` init mounts coimeádán an ConfigMaps faoi `Seirbhís do Chustaiméirí` agus cóipeanna an dá comhaid isteach sa `ábhar / erddap` toirt roimh an ERDDAP Tosaíonn coimeádán.
+Sa chumraíocht, instealladh againn athróg timpeallacht eochair a láimhseáil suímh crios ama, a chinntiú go bhfuil Tomcat na ceadanna a léamh / scríobh ceart le haghaidh an toirt stórála, agus inis ERDDAP™ conas URLanna bealach i gceart nuair a suí taobh thiar de Kubernetes Ingress. Táimid mount freisin ar an PVC a `Sonraí Táirge`   (taiseachas aeir: fliuch `Treoir do Thuismitheoirí` ) . Ós rud é v2.31 Ritheann an iontráil íomhá `bláthanna cumhra: cumhráin` ar aghaidh `/ úsáid tírdhreach: coimeádán, flowerbed, teorann` agus bealaí amach ar teip, mar sin an léamh-amháin ConfigMaps ( `crios fuar: aon sonraí` , ` datasets.xml ` ) Ní féidir a bheith suite ann go díreach. Ina áit sin, a `cóip-mhuinín` init mounts coimeádán an ConfigMaps faoi `Seirbhís do Chustaiméirí` agus cóipeanna an dá comhaid isteach sa `ábhar / erddap` toirt roimh an ERDDAP Tosaíonn coimeádán.
 
 Cruthaigh comhad ainmnithe `imscaradh.yaml` :
 
@@ -146,21 +146,21 @@ spec:
 ```
 -  **TZ** : Socraigh an t-amchrios don fhreastalaí Tomcat agus ERDDAP™ logs.
 
--  **TOMCAT_USER_ID &amp; TOMCAT_GROUP** : De réir réamhshocraithe, an ERDDAP™ Ritheann coimeádán Tomcat mar úsáideoir ar leith. Má tá an toirt leanúnach suite go /erddapData faoi úinéireacht ag úsáideoir / grúpa ID éagsúla ar do chóras stórála óstach, ERDDAP™ Beidh tuairteála mar gheall ar chead earráidí dhiúltú. Socrú na fórsaí athróg Tomcat a reáchtáil leis na IDs meaitseáil.
+-  **TOMCAT USER ID &amp; TOMCAT GROUP** : De réir réamhshocraithe, an ERDDAP™ Ritheann coimeádán Tomcat mar úsáideoir ar leith. Má tá an toirt leanúnach suite go /erddapData faoi úinéireacht ag úsáideoir / grúpa ID éagsúla ar do chóras stórála óstach, ERDDAP™ Beidh tuairteála mar gheall ar chead earráidí dhiúltú. Socrú na fórsaí athróg Tomcat a reáchtáil leis na IDs meaitseáil.
 
     :::cineál gas: in airde
-Faigh do UID úsáideora ar an bhfreastalaí ina bhfuil an mount NFS mar seo: `Déan teagmháil linn <your-user_name> ` . Tabharfaidh sé seo ar ais an luach uimhriúil is gá duit.
+Faigh do UID úsáideora ar an bhfreastalaí ina bhfuil an mount NFS mar seo: `Déan teagmháil linn <your-user_name> ` . Fillfidh sé seo an luach uimhriúil a theastaíonn uait.
     :::
 
--  ** ERDDAP Déan Teagmháil Linn ERDDAP Déan Teagmháil Linn irl - Library Service** : Nuair a bheidh ERDDAP™ Ritheann i Kubernetes taobh thiar de Seirbhís agus Ingress, Measann Tomcat go bhfuil sé ag freastal ar thrácht ar localhost:8080. Na override athróg ERDDAP 's ghlúin URL inmheánach ionas go naisc (cosúil le do lógó saincheaptha nó naisc tacar sonraí) réiteach i gceart le d'ainm fearainn poiblí-facing.
+-  ** ERDDAP Uisce agus Séarachas ERDDAP Déan Teagmháil Linn** : Nuair a ERDDAP™ Ritheann i Kubernetes taobh thiar de Seirbhís agus Ingress, is dóigh Tomcat go bhfuil sé ag freastal ar thrácht ar localhost:8080. Na override athróg ERDDAP 's ghlúin URL inmheánach ionas go naisc (cosúil le do lógó saincheaptha nó naisc tacar sonraí) réiteach i gceart le d'ainm fearainn poiblí-facing.
 
 :::nóta nótaí
 Má tá tú ag rith ar leith Táirgeadh agus timpeallachtaí QA, a bheith cúramach faoi roinnt PVC amháin. Beidh tionchar láithreach ag na sonraí atá i dtaisce i dtimpeallacht amháin a mhodhnú nó a scriosadh. Bainistímid é seo ag baint úsáide as overlays imscaradh do QA agus Táirgeadh agus fofhillteáin a chur le haghaidh gach forleagan. Ligeann sé seo dúinn tástáil a dhéanamh ar QA le tacair shonraí QA. XML roimh teagmháil a dhéanamh leis an imscaradh táirgthe.
 :::
 ---
 
-## 3. 3. 3. Líonrú: Seirbhís agus Ingress
-A nochtadh do ERDDAP™ pod leis an ngréasán, is gá duit Seirbhís chun bealach tráchta braisle inmheánach, agus Ingress chun ceangal é a ainm DNS poiblí.
+## 3. Líonrú: Seirbhís agus Ingress
+A nochtadh do ERDDAP™ pod ar an ngréasán, is gá duit Seirbhís chun bealach tráchta braisle inmheánach, agus Ingress chun ceangal é a ainm DNS poiblí.
 
 Cruthaigh comhad ainmnithe `service.yaml` :
 ```yaml
@@ -209,7 +209,7 @@ spec:
               name: http
 ```
 ---
-## 4. 4. 4. Bainistiú Timpeallachtaí le Kustomize
+## 4. Timpeallachtaí a bhainistiú le Kustomize
 Mar a fhásann do imscaradh, a bhainistiú comhaid YAML aonair do thimpeallachtaí éagsúla (e.g., QA vs Táirgeadh) thiocfaidh chun bheith earráid-prone. Kustomize is féidir leat a shainmhíniú "Bás" chumraíocht agus ansin a chur i bhfeidhm "Overlays" chun suímh tweak do thimpeallachtaí ar leith. I do stór GitHub, eagrú na comhaid mar seo a leanas:
 
 ```text
@@ -266,19 +266,19 @@ acmhainní:
 - ../. Bunachar
 - ingress.yaml
 Comhghleacaí:
-- cineál gas: in airde
-iompar: in ionad # Bainfidh an iomarca seo úsáid as an gcomhad thus áitiúil leis an nasc lógó ón URL QA.
+- ainm: thus-xml
+iompar: in ionad # Beidh an override úsáid a bhaint as an comhad thus áitiúil leis an nasc lógó ón URL QA.
 comhaid:
   - crios fuar: aon sonraí
 - cineál gas: in airde
-iompar: in ionad # Bainfidh an iomarca seo úsáid as na tacair sonraí áitiúla xml chun na tacair sonraí xml a nuashonrú in imscaradh QA.
+iompar: in ionad # Bainfidh an override úsáid as na tacair sonraí áitiúla xml chun na tacair sonraí xml a nuashonrú in imscaradh QA.
 comhaid:
   -  datasets.xml 
 paistí:
-- cosán: imscaradh. taiseachas aeir: fliuch
+- cosán: imscaradh.yaml
 ainm Prefix: qa-
 lipéid:
-- Áirítear Selectors: fíor
+- I measc na rannpháirtithe: fíor
 péirí:
 taiseachas aeir: fliuch
 ```
@@ -292,7 +292,7 @@ acmhainní:
 - ../. Bunachar
 - ingress.yaml
 paistí:
-- cosán: imscaradh. taiseachas aeir: fliuch
+- cosán: imscaradh.yaml
 ```
 
 :::info

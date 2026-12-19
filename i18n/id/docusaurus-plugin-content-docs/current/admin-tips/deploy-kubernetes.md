@@ -1,19 +1,19 @@
-# Cara Menyebarkan ERDDAP™ di Kubernetes
+# Bagaimana cara menyebarkan ERDDAP™ pada Kubernetes
 
-Login ERDDAP™ di Kubernetes menyediakan lingkungan yang dapat diandalkan untuk server data Anda. Panduan ini mencakup komponen penting yang diperlukan untuk tuan rumah ERDDAP™ menggunakan standar Kubernetes memanifestasikan, termasuk mengelola penyimpanan terus-menerus, menyebarkan aplikasi, mengonfigurasi jaringan, dan menghasilkan dataset XML baru langsung dari dalam cluster.
+Menyebarkan ERDDAP™ pada Kubernetes menyediakan lingkungan yang dapat dipersempit dan stabil bagi server data Anda. Panduan ini mencakup komponen penting yang diperlukan untuk host ERDDAP™ menggunakan manifestasi standar Kubernetes, termasuk mengelola penyimpanan persisten, menyebarkan aplikasi, mengatur jaringan, dan menghasilkan data XML langsung dari dalam cluster.
 
-## Login
+## Prasyarat
 Sebelum Anda mulai, pastikan Anda memiliki:
-- Login
--  `Login` dipasang dan dikonfigurasi untuk berkomunikasi dengan kluster Anda
-- Penyedia penyimpanan yang mampu menciptakan Volume Persistent (Login) 
-- Login `WordPress.org` Login ` datasets.xml ` siap dipasang
+- Sebuah cluster berjalan Kubernetes
+-  `kubectl` terpasang dan dikonfigurasi untuk berkomunikasi dengan cluster Anda
+- Penyimpanan provisioner yang mampu membuat Solusi Ketepatan (PVs) 
+- Anda `setup.xml` dan ` datasets.xml ` siap dikait
 -----
 
-## Sitemap Penyimpanan Persistent (Login) 
- ERDDAP™ memerlukan penyimpanan terus-menerus untuk mempertahankan file cache, log, dan state di restart pod. Menggunakan `Login`   (Login) memastikan bahwa Anda `Login`   (Sitemap ERDDAP™ menyimpan data yang dihasilkan) tidak hilang jika Pod turun. Meme it Volume ini juga dapat dihubungkan ke lokasi penyimpanan data Anda di mana file data baku akan hidup.
+## Penyimpanan yang gigih (PVC) 
+ ERDDAP™ membutuhkan penyimpanan persisten untuk mempertahankan berkas cache, log, dan state across pod restarts. Menggunakan `Persistent VolumeClaim`   (PVC) memastikan bahwa Anda `Big ParentDirektori`   (dimana ERDDAP™ menyimpan data yang dihasilkan) tidak hilang jika pod turun. Volume ini juga dapat dihubungkan ke lokasi penyimpanan data Anda di mana berkas data mentah akan hidup.
 
-Buat file bernama `pvc.yaml` seperti itu:
+Membuat berkas bernama `pvc.yaml` like so:
 ```yaml
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -28,22 +28,22 @@ spec:
       storage: 50Gi # Adjust based on your dataset sizes
 ```
 
-:::Login
- **Catatan:** Penyedia penyimpanan Anda harus mengatur klaim volume pada kluster Kubernetes dan memberi Anda `Login` sebelum Anda dapat menghubungkannya. Meme it
+:::tip
+ **Catatan:** Penyedia penyimpanan Anda perlu mengatur klaim volume pada cluster Kubernetes dan memberi Anda `nama kelas` sebelum kau bisa terhubung dengannya.
 :::
 
-Sitemap
+----
 
-## 2. di Login ERDDAP™ Login
-Manifest Deployment mengelola ERDDAP™ Login Kami merekomendasikan menggunakan gambar Docker erddap/erddap resmi dengan dukungan jangka panjang.
+## 2. ERDDAP™ Penyebaran
+Pengisian muatan mengelola ERDDAP™ Pod itu sendiri. Kami sarankan menggunakan gambar resmi erddap / erddap Docker dengan dukungan jangka panjang.
 
-:::Sitemap
-Pada tanggal 2026 November [maksimka215](https://github.com/erddap/erddap/pkgs/container/erddap) adalah versi terbaru. Hal ini bijaksana untuk menyebarkan sesekali untuk menjaga kerentanan keamanan.
+:::info
+Pada November 2026, [v2.31.3](https://github.com/erddap/erddap/pkgs/container/erddap) adalah versi terbaru. Adalah bijaksana untuk kembali menyebarkan kadang-kadang untuk menjaga dengan kerentanan keamanan.
 :::
 
-Dalam konfigurasi ini, kami menyuntikkan variabel lingkungan kunci untuk menangani pengaturan zona waktu, memastikan Tomcat memiliki izin baca / tulis yang benar untuk volume penyimpanan, dan memberitahukan ERDDAP™ bagaimana untuk benar rute URL ketika duduk di balik Ingress Kubernetes. Kami juga memasang PVC ke `Login`   (Login `Login` ) Sitemap Sejak v2.31 entri gambar berjalan `Login` Sitemap `/usr/local/tomcat/datasheet` dan keluar dari kegagalan, jadi only ConfigMaps ( `WordPress.org` Login ` datasets.xml ` ) tidak dapat dipasang di sana secara langsung. Sebaliknya, `Login` wadah ini memasang ConfigMaps di bawah `Login` dan menyalin kedua file ke dalam `Login` volume sebelum ERDDAP start kontainer.
+Dalam konfigurasi ini, kami menyuntikkan variabel lingkungan kunci untuk menangani pengaturan zona waktu, pastikan Tomcat memiliki hak akses baca / tulis untuk volume penyimpanan, dan kirim ERDDAP™ bagaimana untuk benar rute URL ketika duduk di belakang sebuah Kubernetes Ingress. Kami juga memasang PVC ke `/ erddapData`   (baku `Big ParentDirektori` ) Sejak v2.31 gambar entrypoint berjalan `chown -R` nyala `/ usr / local / tomcat / content / erddap` dan keluar pada saat gagal, sehingga configmapel hanya baca-saja ( `setup.xml` , ` datasets.xml ` ) tidak dapat dipasang disana secara langsung. Sebaliknya, `copy- config` init kontainer mount ConfigMaps di bawah `/ erddad-config` dan menyalin kedua berkas ke dalam `isi / erddap` volume sebelum ERDDAP Kontainer dimulai.
 
-Buat file bernama `Login` Sitemap
+Membuat berkas bernama `Pengisian.` :
 
 ```yaml
 apiVersion: apps/v1
@@ -144,25 +144,25 @@ spec:
         configMap:
           name: datasets-xml
 ```
--  **Login** Sitemap Mengatur zona waktu untuk server Tomcat dan ERDDAP™ login
+-  **TZ** : Mengatur zona waktu untuk server Tomcat dan ERDDAP™ log.
 
--  **Facebook Twitter Google Plus Pinterest Email** Sitemap Login ERDDAP™ kontainer berjalan Tomcat sebagai pengguna tertentu. Jika volume tetap dipasang ke /erddapData dimiliki oleh ID pengguna / kelompok yang berbeda pada sistem penyimpanan host Anda, ERDDAP™ akan jatuh karena kesalahan yang ditolak izin. Menyiapkan variabel ini memaksa Tomcat untuk berjalan dengan ID yang cocok.
+-  **TOMCAT _ USER _ ID & TOMCAT _ GROUP _ ID** : Secara default, ERDDAP™ kontainer menjalankan Tomcat sebagai pengguna tertentu. Jika volume yang gigih dikait ke / erddapData dimiliki oleh ID grup / pengguna berbeda pada sistem penyimpanan host Anda, ERDDAP™ akan kecelakaan karena izin ditolak kesalahan. Mengatur variabel ini memaksa Tomcat untuk menjalankan dengan ID yang cocok.
 
-    :::Login
-Menemukan UID pengguna Anda di server di mana gunung NFS seperti ini: `Login <your-user_name> ` Sitemap Ini akan mengembalikan nilai numerik yang Anda butuhkan.
+    :::tip
+Cari UID pengguna Anda di server di mana kait NFS seperti ini: `id -u <your-user_name> ` Ini akan mengembalikan nilai numerik yang kau butuhkan.
     :::
 
--  ** ERDDAP Sitemap ERDDAP Login Sitemap** Sitemap Sitemap ERDDAP™ berjalan di Kubernetes di balik Layanan dan Ingress, Tomcat berpikir itu melayani lalu lintas di localhost:8080. variabel ini override ERDDAP generasi URL internal sehingga tautan (seperti logo atau tautan dataset kustom Anda) benar menyelesaikan nama domain publik Anda.
+-  ** ERDDAP _ BaseUrl & ERDDAP _ BaseHttpsUrl** : Ketika ERDDAP™ berjalan di Kubernetes belakang Layanan dan Ingress, Tomcat berpikir itu adalah melayani lalu lintas di localhost: 8080. Variabel ini override ERDDAP pembuatan URL internal sehingga link (like your custom logo or dataset links) benar-benar menyelesaikan ke publikasi Anda menghadap nama domain.
 
-:::Login
-Jika Anda menjalankan lingkungan Produksi dan QA yang terpisah, berhati-hati untuk berbagi PVC tunggal. Modifikasi atau menghapus data cache dalam satu lingkungan akan segera mempengaruhi yang lain. Kami mengelola overlay penggunaan ini untuk QA dan Produksi dan menambahkan subfolder untuk setiap overlay. Ini memungkinkan kita untuk menguji QA dengan set data QA. XML sebelum menyentuh penyebaran produksi.
+:::catatan
+Jika Anda berjalan terpisah Produksi dan lingkungan QA, berhati-hatilah tentang berbagi PVC tunggal. Mengubah atau menghapus data cached di satu lingkungan akan segera mempengaruhi yang lain. Kami mengelola ini menggunakan lapisan penyebaran untuk QA dan Produksi dan menambahkan subfolder untuk setiap overlay. Hal ini memungkinkan kita untuk menguji QA dengan data QA. XML sebelum menyentuh penyebaran produksi.
 :::
 ---
 
-## 3. Juni Jaringan: Layanan dan Ingress
-Untuk mengekspos Anda ERDDAP™ Pod ke web, Anda memerlukan Layanan untuk mengarahkan lalu lintas cluster internal, dan Ingress untuk mengikatnya dengan nama DNS publik.
+## 3.
+Untuk mengekspos Anda ERDDAP™ pod ke web, Anda perlu layanan untuk rute lalu lintas kelompok internal, dan Ingress untuk mengikatnya ke nama DNS publik.
 
-Buat file bernama `service.yaml` Sitemap
+Membuat berkas bernama `Service.yaml` :
 ```yaml
 apiVersion: v1
 kind: Service
@@ -178,7 +178,7 @@ spec:
       targetPort: 8080
 ```
 
-Buat file bernama `ingress.yaml` Sitemap
+Membuat berkas bernama `Mechanss.yaml` :
 ```yaml
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -209,8 +209,8 @@ spec:
               name: http
 ```
 ---
-## 4. Oktober Mengelola Lingkungan dengan Kustomisasi
-Ketika penyebaran Anda tumbuh, mengelola file YAML individu untuk lingkungan yang berbeda (e.g., QA vs. Produksi) menjadi kesalahan-prone. Kustomisasi memungkinkan Anda untuk menentukan konfigurasi "Base" dan kemudian menerapkan "Overlays" untuk mengubah pengaturan untuk lingkungan tertentu. Dalam repositori GitHub Anda, mengatur file sebagai berikut:
+## Kelola Lingkungan dengan Kustomi
+Sebagai penyebaran Anda tumbuh, mengelola individu berkas YAML untuk lingkungan yang berbeda (Misalnya, QA vs Produksi) menjadi salah - rentan. Kustomi memungkinkan Anda untuk mendefinisikan sebuah konfigurasi "Dasar" dan kemudian menerapkan "Overplain" untuk tweak pengaturan untuk lingkungan tertentu. Dalam repositori GitHub Anda, tata berkas sebagai berikut:
 
 ```text
 erddap/
@@ -234,10 +234,10 @@ erddap/
         └── kustomization.yaml
 ```
 
-Login `Login` file untuk mengumpulkan semua sumber daya dan peta setup kustom Anda dan file XML. Ini akan dilewatkan ke dalam Anda ERDDAP™ Gambar Docker ketika dimanfaatkan sehingga Anda dapat gaya Anda ERDDAP™ halaman dan tambahkan data set dari repositori GitHub Anda sambil membiarkan `Login` peta mereka ke penyebaran Anda.
+Buat `kustomization.yaml` berkas untuk mengumpulkan semua sumber daya dan peta pengaturan suai dan tata data berkas XML Anda. Ini akan masuk ke Anda ERDDAP™ Gambar docker ketika dikerahkan sehingga Anda dapat gaya Anda ERDDAP™ halaman dan tambahkan dataset dari repositori GitHub anda ketika membiarkan `kustomi` peta mereka untuk penyebaran Anda.
 
-#### Login ( `info@kustomization.yaml` ) 
-Kustomisasi dasar cukup bundel sumber daya inti Anda bersama di overlay. Kami menjaga produksi ` datasets.xml ` Login `WordPress.org` dalam dasar dan hanya memperbarui ini setelah pengujian di QA.
+#### Dasar ( `base / kustoomization.yaml` ) 
+Dasar kustoisasi hanya bundles sumber daya inti Anda berbagi di overlay. Kami terus produksi ` datasets.xml ` dan `setup.xml` di pangkalan dan hanya update ini setelah pengujian di QA.
 
 ```yaml
 apiVersion: kustomize.config.k8s.io/v1beta1
@@ -259,40 +259,40 @@ The overlay points to the base and adds environment-specific changes to allow te
 
 Here's an example of the QA overlay that patches onto base:
 ```yaml
-apiVersion: customize.config.k8s.io/v1beta1
-jenis: Kustomisasi
-Login <your-erddap-namespace> 
-sumber daya:
-- Sitemap
-- ingress.yaml
-configMapGenerator
-- Nama: setup-xml
-perilaku: mengganti # Override ini akan menggunakan file setup lokal dengan tautan logo dari URL QA.
-file:
-  - WordPress.org
-- Nama: dataset-xml
-perilaku: mengganti # Override ini akan menggunakan dataset lokal xml untuk memperbarui dataset xml dalam penyebaran QA.
-file:
+apiversion: kustoomize.config.k8S.io / v1beta1
+jenis: kustomisasi
+namespace: <your-erddap-namespace> 
+Sumber daya:
+- .. /.. / dasar
+- Mechanss.yaml
+konfigurasi MapGenerator:
+- nama: setup -xml
+perilaku: ganti # override ini akan menggunakan berkas setup lokal dengan link logo dari URL QA.
+berkas:
+  - setup.xml
+- nama: datasets-xml
+perilaku: ganti # override ini akan menggunakan dataset xml lokal untuk memperbarui data xml dalam penyebaran QA.
+berkas:
   -  datasets.xml 
-Sitemap
-- jalan: penyebaran. Login
-NamaPrefix: qa-
+patch:
+- Path: Deplatyment.yaml
+namePrefix: qa
 label:
-- termasukPilihan: benar
+- Include Selectors: true
 pasangan:
 lingkungan: qa
 ```
 
 And here's the corresponding Production `kustomization`:
 ```yaml
-apiVersion: customize.config.k8s.io/v1beta1
-jenis: Kustomisasi
-Login <your-erddap-namespace> 
-sumber daya:
-- Sitemap
-- ingress.yaml
-Sitemap
-- jalan: penyebaran. Login
+apiversion: kustoomize.config.k8S.io / v1beta1
+jenis: kustomisasi
+namespace: <your-erddap-namespace> 
+Sumber daya:
+- .. /.. / dasar
+- Mechanss.yaml
+patch:
+- Path: Deplatyment.yaml
 ```
 
 :::info

@@ -1,6 +1,6 @@
 # Hoe in te zetten ERDDAP™ over Kubernetes
 
-Inzetten ERDDAP™ op Kubernetes biedt een schaalbare, veerkrachtige omgeving voor uw dataserver. Deze gids heeft betrekking op de essentiële componenten die nodig zijn voor het hosten ERDDAP™ standaard gebruiken Kubernetes manifesteert zich, inclusief het beheren van persistente opslag, het implementeren van de applicatie, het configureren van netwerken, en het genereren van nieuwe dataset XMLs rechtstreeks vanuit het cluster.
+Inzetten ERDDAP™ op Kubernetes biedt een schaalbare, veerkrachtige omgeving voor uw dataserver. Deze gids heeft betrekking op de essentiële componenten die nodig zijn voor het hosten ERDDAP™ het gebruik van standaard Kubernetes manifesten, inclusief het beheren van persistente opslag, het implementeren van de applicatie, het configureren van netwerken, en het genereren van nieuwe dataset XMLs rechtstreeks vanuit het cluster.
 
 ## Vereisten
 Voordat u begint, zorg ervoor dat u:
@@ -10,7 +10,7 @@ Voordat u begint, zorg ervoor dat u:
 - Uw `setup.xml` en ` datasets.xml ` klaar om te worden gemonteerd
 ----
 
-## 1. Permanente opslag (PVC) 
+## 1. Persistente opslag (PVC) 
  ERDDAP™ vereist aanhoudende opslag om cache-bestanden, logs en status over pod herstarten te behouden. Gebruik van een `PersistentVolumeClaim`   (PVC) uw `bigParentDirectory`   (waarbij ERDDAP™ slaat de gegenereerde gegevens op) is niet verloren als een capsule gaat neer. Dit volume kan ook worden gekoppeld aan uw gegevensopslaglocatie waar de ruwe gegevensbestanden zullen leven.
 
 Een bestand aanmaken met de naam `pvc.yaml` Zoals:
@@ -34,14 +34,14 @@ spec:
 
 ----
 
-## 2. De ERDDAP™ Toepassing
-Het Deployment manifest beheert de ERDDAP™ Pod zelf. Wij raden het gebruik van de officiële erddap/erdap Docker afbeelding met langdurige ondersteuning.
+## 2. De ERDDAP™ Inzet
+Het Deployment manifest beheert de ERDDAP™ De capsule zelf. Wij raden het gebruik van de officiële erddap/erdap Docker afbeelding met langdurige ondersteuning.
 
 :::info
-Vanaf november 2026, [v2.31.3](https://github.com/erddap/erddap/pkgs/container/erddap) was de laatste versie. Het is verstandig om af en toe opnieuw in te zetten om de beveiligingskwetsbaarheden bij te houden.
+Vanaf november 2026, [v2.31.3](https://github.com/erddap/erddap/pkgs/container/erddap) was de laatste versie. Het is verstandig om af en toe opnieuw in te zetten om de kwetsbaarheden van de beveiliging bij te houden.
 :::
 
-In deze configuratie injecteren we belangrijke omgevingsvariabelen om tijdzone-instellingen te verwerken, ervoor te zorgen dat Tomcat de juiste lees-/schrijfrechten heeft voor het opslagvolume, en te vertellen ERDDAP™ hoe u URL's correct kunt routeren als u achter een Kubernetes-ingang zit. We monteren ook het PVC op `/erdapData`   (de standaard `bigParentDirectory` ) . Sinds v2.31 draait het ingangspunt van de afbeelding `clown -R` op `/usr/local/tomcat/content/erdap` en verlaat bij storing, dus de alleen-lezen configuratiemaps ( `setup.xml` , ` datasets.xml ` ) kan daar niet direct worden gemonteerd. In plaats daarvan `kopiëren-config` init container koppelt de configuratiemaps onder `/erddap-config` en kopieert beide bestanden in de `inhoud/erdap` volume vóór de ERDDAP container begint.
+In deze configuratie injecteren we belangrijke omgevingsvariabelen om tijdzone-instellingen te verwerken, ervoor te zorgen dat Tomcat de juiste lees-/schrijfrechten heeft voor het opslagvolume, en te vertellen ERDDAP™ hoe om correct route URL's bij zitten achter een Kubernetes Ingress. We monteren ook het PVC op `/erdapData`   (de standaard `bigParentDirectory` ) . Sinds v2.31 draait het ingangspunt van de afbeelding `clown -R` op `/usr/local/tomcat/content/erdap` en verlaat bij storing, dus de alleen-lezen configuratiemaps ( `setup.xml` , ` datasets.xml ` ) kan daar niet direct worden gemonteerd. In plaats daarvan `kopiëren-config` init container koppelt de configuratiemaps onder `/erddap-config` en kopieert beide bestanden in de `inhoud/erdap` volume vóór de ERDDAP container begint.
 
 Een bestand aanmaken met de naam `implementation.yaml` :
 
@@ -144,22 +144,22 @@ spec:
         configMap:
           name: datasets-xml
 ```
--  **TZ** : Stelt de tijdzone in voor de Tomcat-server en ERDDAP™ logs.
+-  **TZ** : Stelt de tijdzone in voor de Tomcat server en ERDDAP™ logs.
 
--  **TOMCAT_USER_ID & TOMCAT_GROUP_ID** : Standaard is de ERDDAP™ container draait Tomcat als een specifieke gebruiker. Als het aanhoudende volume dat is gekoppeld aan /erddapData eigendom is van een andere gebruiker/groep ID op uw host opslagsysteem, ERDDAP™ zal crashen als gevolg van toestemming geweigerde fouten. Het instellen van deze variabelen dwingt Tomcat om te draaien met de bijbehorende ID's.
+-  **TOMCAT USER ID & TOMCAT GROUP ID** : Standaard, de ERDDAP™ container draait Tomcat als een specifieke gebruiker. Als het aanhoudende volume dat is gekoppeld aan /erddapData eigendom is van een andere gebruiker/groep ID op uw host opslagsysteem, ERDDAP™ zal crashen als gevolg van toestemming geweigerde fouten. Het instellen van deze variabelen dwingt Tomcat om te draaien met de bijbehorende ID's.
 
     :::tip
-Zoek uw gebruiker UID op de server waar de NFS mount is als volgt: `id -u <your-user_name> ` . Dit geeft de numerieke waarde terug die je nodig hebt.
+Zoek uw gebruiker UID op de server waar de NFS mount is als volgt: `id -u <your-user_name> ` Dit geeft de numerieke waarde terug die je nodig hebt.
     :::
 
--  ** ERDDAP _baseUrl & ERDDAP _baseHttps Url** : Wanneer ERDDAP™ Loopt in Kubernetes achter een Service en een Ingress, Tomcat denkt dat het vervoer op localhost:8080. Deze variabelen overschrijven ERDDAP 's interne URL-generatie zodat links (zoals uw aangepaste logo of dataset links) correct oplossen naar uw publieke domeinnaam.
+-  ** ERDDAP baseUrl & ERDDAP baseHttpsUrl** Wanneer ERDDAP™ Runt in Kubernetes achter een Service en een Ingress, Tomcat denkt dat het vervoer op localhost:8080. Deze variabelen overschrijven ERDDAP 's interne URL-generatie zodat links (zoals uw aangepaste logo of dataset links) Juist oplossen naar uw publieke domeinnaam.
 
 :::noot
 Als u afzonderlijke productie- en QA-omgevingen gebruikt, wees voorzichtig met het delen van één PVC. Het wijzigen of verwijderen van gecachede gegevens in de ene omgeving zal onmiddellijk van invloed zijn op de andere. We beheren dit met implementatie-overlays voor QA en Productie en het toevoegen van submappen voor elke overlay. Dit stelt ons in staat om te testen op QA met een QA datasets. XML alvorens de productie-implementatie aan te raken.
 :::
 ---
 
-## 3. Netwerken: Service en Ingress
+## 3. Netwerken: Service en Ingang
 Om uw ERDDAP™ pod naar het web, je hebt een Service nodig om intern clusterverkeer te routeren, en een Ingres om het te binden aan een publieke DNS naam.
 
 Een bestand aanmaken met de naam `service.yaml` :
@@ -267,7 +267,7 @@ middelen:
 - ingress.yaml
 configMapGenerator:
 - naam: setup-xml
-gedrag: vervangen # Deze override zal het lokale instellingenbestand gebruiken met de logolink van de QA-URL.
+gedrag: vervangen # Deze override zal het lokale instellingenbestand gebruiken met de logolink van de QA URL.
 bestanden:
   - setup.xml
 - naam: datasets-xml
@@ -275,7 +275,7 @@ gedrag: vervangen # Deze override zal de lokale datasets xml gebruiken om de dat
 bestanden:
   -  datasets.xml 
 pleisters:
-- pad: inzet. yaml
+- pad: deployment.yaml
 naamVoorvoegsel: qa-
 etiketten:
 - inclusief Selectors: waar
@@ -292,7 +292,7 @@ middelen:
 - ../../basis
 - ingress.yaml
 pleisters:
-- pad: inzet. yaml
+- pad: deployment.yaml
 ```
 
 :::info

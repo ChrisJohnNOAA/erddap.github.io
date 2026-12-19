@@ -1,16 +1,16 @@
 # Hur man distribuerar ERDDAP™ på Kubernetes
 
-Utplacering ERDDAP™ på Kubernetes ger en skalbar, motståndskraftig miljö för din dataserver. Denna guide täcker de väsentliga komponenter som krävs för att vara värd ERDDAP™ Använda standard Kubernetes manifesterar, inklusive hantering av ihållande lagring, distribuera programmet, konfigurera nätverk och generera nya dataset XML direkt från klustret.
+Utplacering ERDDAP™ på Kubernetes ger en skalbar, motståndskraftig miljö för din dataserver. Denna guide täcker de väsentliga komponenter som krävs för att vara värd ERDDAP™ använda standard Kubernetes manifest, inklusive hantering av ihållande lagring, distribuera programmet, konfigurera nätverk och generera nya dataset XML direkt från klustret.
 
 ## Förutsättningar
 Innan du börjar, se till att du har:
 - En löpande Kubernetes kluster
 -  `Kubectl` installerad och konfigurerad för att kommunicera med ditt kluster
 - En lagringsleverantör som kan skapa bestående volymer (PV) 
-- Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Din Din Dina Dina Dina Dina Dina Dina Dina Dina Dina Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din Din `setup.xml` och ` datasets.xml ` redo att monteras
+- Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Dina Din Din Din Din Din Din Din Din Dina Dina Dina Din Dina Dina Dina Dina Dina Din Din Din Din Din Dina Din Dina Dina Dina Din Din Din Din Din Din Din `setup.xml` och ` datasets.xml ` redo att monteras
 --------
 
-## 1. Persistent lagring (PVC) 
+## 1. ihållande lagring (PVC) 
  ERDDAP™ kräver ihållande lagring för att upprätthålla cachefiler, loggar och statliga över pod-omstarter. Använda en `PersistentVolumeClaim`   (PVC) säkerställer att din `bigParentDirectory`   (där var ERDDAP™ lagrar sin genererade data) är inte förlorad om en pod går ner. Denna volym kan också kopplas till din datalagringsplats där rådatafilerna kommer att leva.
 
 Skapa en fil som heter `Pvc.yaml` Som så:
@@ -32,16 +32,16 @@ spec:
  **Notera:** Din lagringsleverantör måste ställa in volymkravet på Kubernetes-klustret och ge dig `FörlagClassName` innan du kan ansluta till den.
 :::
 
--------
+------
 
-## 2. och ERDDAP™ Utplacering
+## 2. ERDDAP™ Utplacering
 Utplaceringsmanifestet hanterar ERDDAP™ Pod själv. Vi rekommenderar att du använder den officiella erddap/erddap Docker-bilden med långsiktigt stöd.
 
 :::info info info
 från november 2026, [v2.31.3](https://github.com/erddap/erddap/pkgs/container/erddap) var den senaste versionen. Det är klokt att omplacera ibland för att hålla jämna steg med säkerhetsproblem.
 :::
 
-I denna konfiguration injicerar vi viktiga miljövariabler för att hantera tidszoninställningar, se till att Tomcat har rätt läs- / skrivbehörigheter för lagringsvolymen och berätta ERDDAP™ Hur man korrekt dirigerar webbadresser när man sitter bakom en Kubernetes Ingress Vi monterar också PVC till `/erddapData`   (Default `bigParentDirectory` ) . Sedan v2.31 körs bildinmatningspunkten `Chown -R` på `/usr/local/tomcat/content/erddap` och utgångar på misslyckande, så läs-bara ConfigMaps ( `setup.xml` , ` datasets.xml ` ) kan inte monteras där direkt. Istället en `copy-config` Init container monterar ConfigMaps under `/erddap-config` och kopierar båda filerna i `innehåll/erddap` volym före ERDDAP containern börjar.
+I denna konfiguration injicerar vi viktiga miljövariabler för att hantera tidszoninställningar, se till att Tomcat har rätt läs- / skrivbehörigheter för lagringsvolymen och berätta ERDDAP™ Hur man korrekt dirigerar webbadresser när man sitter bakom en Kubernetes Ingress. Vi monterar också PVC till `/erddapData`   (Default `bigParentDirectory` ) Sedan v2.31 bildinmatningspunkten löper `Chown -R` på `/usr/lokal/tomkat/innehåll/erddap` och utgångar på misslyckande, så läs-bara ConfigMaps ( `setup.xml` , ` datasets.xml ` ) kan inte monteras där direkt. Istället en `copy-config` Init container monterar ConfigMaps under `/erddap-config` och kopierar båda filerna i `innehåll/erddap` volym före ERDDAP containern börjar.
 
 Skapa en fil som heter `Utplacering.yaml` Från:
 
@@ -144,22 +144,22 @@ spec:
         configMap:
           name: datasets-xml
 ```
--  **TZ** Från: Anger tidszonen för Tomcat-servern och ERDDAP™ loggar.
+-  **TZ** Anger tidszonen för Tomcat-servern och ERDDAP™ loggar.
 
--  **TOMCAT_USER_ID och TOMCAT_GROUP_ID** Från: Som standard, ERDDAP™ container kör Tomcat som en specifik användare. Om den ihållande volymen monterad till /erddapData ägs av ett annat användar-/grupp-ID på ditt värdlagringssystem, ERDDAP™ kommer att krascha på grund av tillåtelse nekade fel. Att ställa in dessa variabler tvingar Tomcat att köra med matchande ID.
+-  **TOMCAT USER ID och TOMCAT GROUP ID** Som standard, ERDDAP™ container kör Tomcat som en specifik användare. Om den ihållande volymen monterad till /erddapData ägs av ett annat användar-/grupp-ID på ditt värdlagringssystem, ERDDAP™ kommer att krascha på grund av tillåtelse nekade fel. Att ställa in dessa variabler tvingar Tomcat att köra med matchande ID.
 
     :::Tips
-Hitta användaren UID på servern där NFS-fästet är så här: `Id -u <your-user_name> ` . Detta kommer att returnera det numeriska värde du behöver.
+Hitta användaren UID på servern där NFS-fästet är så här: `Id -u <your-user_name> ` Detta kommer att returnera det numeriska värde du behöver.
     :::
 
--  ** ERDDAP _baseUrl & ERDDAP _baseHttps Url** Från: När när ERDDAP™ springer i Kubernetes bakom en tjänst och en ingress, Tomcat tror att det tjänar trafik på localhost:8080. Dessa variabler åsidosätter ERDDAP intern URL-generering så att länkar (som din anpassade logotyp eller dataset länkar) Rätt besluta om ditt domännamn för allmänheten.
+-  ** ERDDAP baseUrl & ERDDAP baseHttpsUrl** När ERDDAP™ springer i Kubernetes bakom en tjänst och en ingress, Tomcat tror att det tjänar trafik på localhost:8080. Dessa variabler åsidosätter ERDDAP intern URL-generering så att länkar (som din anpassade logotyp eller dataset länkar) Rätt besluta om ditt domännamn för offentligt.
 
 :::Note
-Om du kör separata produktions- och QA-miljöer, var försiktig med att dela en enda PVC. Ändra eller ta bort cachade data i en miljö kommer omedelbart att påverka den andra. Vi hanterar detta med hjälp av distributionsöverlägg för QA och produktion och lägger till undermappar för varje överlag. Detta gör att vi kan testa på QA med en QA-dataset. XML före beröring av produktionsutplaceringen.
+Om du kör separata produktions- och QA-miljöer, var försiktig med att dela en enda PVC. Ändra eller ta bort cachade data i en miljö kommer omedelbart att påverka den andra. Vi hanterar detta med hjälp av distributionsöverlägg för QA och produktion och lägger till undermappar för varje överlag. Detta gör att vi kan testa på QA med en QA-datamängd. XML före beröring av produktionsutplaceringen.
 :::
 ---
 
-## 3. Nätverk: Service och Ingress
+## Nätverk: Service och Ingress
 Att avslöja din ERDDAP™ pod till webben, du behöver en tjänst för att dirigera intern klustertrafik, och en ingress för att binda den till ett offentligt DNS-namn.
 
 Skapa en fil som heter `service.yaml` Från:
@@ -209,8 +209,8 @@ spec:
               name: http
 ```
 ---
-## 4. Hantera miljöer med Kustomize
-När din utplacering växer, hantera enskilda YAML-filer för olika miljöer (QA vs Produktion) Blir felbenägen. Kustomize låter dig definiera en "Base" konfiguration och sedan tillämpa "Overlays" för att justera inställningar för specifika miljöer. I ditt GitHub-förvar organiserar du filerna enligt följande:
+## 4. hantera miljöer med Kustomize
+När din distribution växer, hantera enskilda YAML-filer för olika miljöer (QA vs Produktion) Blir felbenägen. Kustomize låter dig definiera en "Base" konfiguration och sedan tillämpa "Overlays" för att justera inställningar för specifika miljöer. I ditt GitHub-förvar organiserar du filerna enligt följande:
 
 ```text
 erddap/
@@ -234,7 +234,7 @@ erddap/
         └── kustomization.yaml
 ```
 
-Skapa `Kollektivisering.yaml` fil för att samla alla resurser och kartlägga din anpassade inställning och datamängder XML-filer. Dessa kommer att passeras in i din ERDDAP™ Docker bild när den distribueras så att du kan stil din ERDDAP™ sida och lägga till datamängder från ditt GitHub-förvar medan du låter `Kollektiv` kartlägga dem till din distribution.
+Skapa `Kollektivisering.yaml` fil för att samla alla resurser och kartlägga din anpassade inställning och datamängder XML-filer. Dessa kommer att passeras in i din ERDDAP™ Docker bild när den distribueras så att du kan stil din ERDDAP™ sida och lägga till datamängder från ditt GitHub-förvar medan du låter `Kust` kartlägga dem till din distribution.
 
 #### Base ( `Bas/kustomization.yaml` ) 
 Basen kustomization buntar helt enkelt dina kärnresurser som delas över överlagorna. Vi håller produktionen ` datasets.xml ` och `setup.xml` i basen och bara uppdatera dessa efter testning på QA.
@@ -267,15 +267,15 @@ resurser:
 - Ingress.yaml
 ConfigMapGenerator:
 - Namn: setup-xml
-beteende: ersätta ## Denna överridning kommer att använda den lokala inställningsfilen med logo länken från QA-URL.
+beteende: ersätta # Denna åsidosättande kommer att använda den lokala installationsfilen med logo länken från QA-URL.
 filer:
   - setup.xml
 - Namn: Datasets-xml
-beteende: ersätta ## Denna överridning kommer att använda de lokala datamängderna xml för att uppdatera datamängderna xml i QA-utplaceringen.
+beteende: ersätta # Denna åsidosättande kommer att använda de lokala datamängderna xml för att uppdatera datamängderna xml i QA-utplaceringen.
 filer:
   -  datasets.xml 
 fläckar:
-- Vägen: Utplacering. Yaml
+- Vägen: Deployment.yaml
 NamnPrefix: Qa-
 etiketter:
 - inkludera väljare: sant
@@ -292,7 +292,7 @@ resurser:
 - ../../base
 - Ingress.yaml
 fläckar:
-- Vägen: Utplacering. Yaml
+- Vägen: Deployment.yaml
 ```
 
 :::info

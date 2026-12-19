@@ -1,6 +1,6 @@
 # Kung Paano Lulubog ERDDAP™ sa Kubernetes
 
-Pag - aalis ng Tubig ERDDAP™ sa Kubernetes ay naglalaan ng isang ligtas, matatag na kapaligiran para sa iyong data server. Saklaw ng giyang ito ang mahahalagang bahagi na kailangan upang maging punong - abala ERDDAP™ paggamit ng pamantayan Makikita ang mga bernete, pati na ang patuloy na pag - iimbak, paglalagay ng application, pag - aayos ng networking, at paggawa ng mga bagong dataset na XML mula mismo sa loob ng kumpol.
+Paglubog ERDDAP™ tungkol sa mga Kubernete ay naglalaan ng isang ligtas, matatag na kapaligiran para sa iyong data server. Saklaw ng giyang ito ang mahahalagang bahagi na kailangan upang maging punong - abala ERDDAP™ Sa paggamit ng pamantayang Kubernetes ay makikita, kasali na ang patuloy na pag - iimbak, paglalagay ng aplikasyon, pag - aayos ng networking, at paggawa ng bagong dataset na mga XML na tuwirang mula sa loob mismo ng kumpol.
 
 ## Mga Prerequisite
 Bago ka magsimula, tiyakin na mayroon ka:
@@ -10,8 +10,8 @@ Bago ka magsimula, tiyakin na mayroon ka:
 - Ang iyong sarili `setup.xml` at ` datasets.xml ` handa nang isakay
 --
 
-## 1. Patuloy na Paglitaw (PVC) 
- ERDDAP™ ay nangangailangan ng patuloy na pag - iimbak upang mapanatili ang mga salansan ng cache, troso, at estado sa ibayo ng mga pod restart. Paggamit ng isang `Patuloy na Pag - aasawa`   (PVC) ay tumitiyak na ang iyong `Malaking Direktoryo`   (kung saan ERDDAP™ nag - iimbak ng mga impormasyong gawa nito) ay hindi nawawala kapag bumaba ang isang bunga. Ang volume na ito ay maaari ring maiugnay sa iyong data storage na lokasyon kung saan ang mga hilaw na data files ay titira.
+## 1. (PVC) 
+ ERDDAP™ ay nangangailangan ng patuloy na pag - iimbak upang mapanatili ang mga salansan ng cache, troso, at estado sa ibayo ng mga pod restart. Paggamit ng isang `Patuloy na Pag - aasawa`   (PVC) ay tumitiyak na ang iyong `Malaking Direktoryo`   (kung saan ERDDAP™ nag - iimbak ng nalikhang impormasyon nito) ay hindi nawawala kapag bumaba ang isang bunga. Ang volume na ito ay maaari ring maiugnay sa iyong data storage na lokasyon kung saan ang mga hilaw na data files ay titira.
 
 Gumawa ng talaksang may pangalan `pvc.yaml` tulad ng:
 ```yaml
@@ -29,19 +29,19 @@ spec:
 ```
 
 :::tip
- **Pansinin:** Ang iyong tagapag - imbak ay mangangailangang mag - ipon ng laman sa kumpol ng Kubernetes at ibigay sa iyo ang laman nito `storyClassName` bago mo ito maiugnay.
+ **Pansinin:** Ang iyong tagapag - imbak ay mangangailangang mag - ipon ng laman sa kumpol ng Kubernetes at ibigay sa iyo ang laman `storyClassName` bago mo ito maiugnay.
 :::
 
 --
 
-## 2. Ang ERDDAP™ Paglubog
-Ang Deployment ang namamahala sa ERDDAP™ Ang bunga mismo. Iminumungkahi namin ang paggamit ng opisyal na larawang erddap/erddap Docker na may pangmatagalang suporta.
+## 2. ERDDAP™ Paglubog
+Nagagawa ng Deployment ang ERDDAP™ Ang bunga mismo. Iminumungkahi namin ang paggamit ng opisyal na larawang erddap/erddap Docker na may pangmatagalang suporta.
 
 :::Pagkain
 Noong Nobyembre 2026, [v2.31.3](https://github.com/erddap/erddap/pkgs/container/erddap) ang pinakabagong bersiyon. Isang katalinuhan na muling-deploy paminsan-minsan upang makasabay sa seguridad volnerability.
 :::
 
-Sa pagsasaayos na ito, aming itinuturok ang mga pangunahing variable na kapaligiran upang pangasiwaan ang mga timezone setting, tinitiyak na si Tomcat ay may tamang pagbasa/pagsusulat ng mga pahintulot para sa imbakan, at sabihin sa ERDDAP™ kung paano wastong mapapatakbo ang mga URL kapag nakaupo sa likod ng isang Kubernetes Ingres. Pinaakyat din namin ang PVC hanggang sa `/erddapData`   (ang default `Malaking Direktoryo` ) . Mula noong v2.31 ang entidad ng imahen ay tumatakbo ` cho` patuloy `/usr/local/tomcat/content/erddap` At lumalabas kapag bigo, kaya't ang mga read-lamang ConfigMaps ( `setup.xml` , ` datasets.xml ` ) ay hindi tuwirang maitatayo roon. Sa halip, ang isang `copy-config` Pinaiilanglang ng init container ang mga ConfigMap sa ilalim `/erddap-config` at mga kopya ng dalawang files `nilalaman/erddap` bago ang ERDDAP Nagsisimula ang lalagyan.
+Sa pagsasaayos na ito, itinuturok namin ang mga pangunahing variable na kapaligiran upang pangasiwaan ang mga timezone setting, tinitiyak na si Tomcat ay may tamang pagbasa/pagsusulat ng mga pahintulot para sa storage volume, at sabihin ERDDAP™ kung paano wastong mapapatakbo ang mga URL kapag nakaupo sa likod ng isang Kubernetes Ingres. Pinaakyat din namin ang PVC hanggang sa `/erddapData`   (ang default `Malaking Direktoryo` ) . Mula noong v2.31 tumatakbo ang entidad ng imahen `cho` patuloy `/usr/local/tomcat/content/erddap` At lumalabas kapag bigo, kaya't ang mga read-lamang ConfigMaps ( `setup.xml` , ` datasets.xml ` ) ay hindi tuwirang maitatayo roon. Sa halip, ang isang `copy-config` Pinaiilanglang ng init container ang mga ConfigMap sa ilalim `/erddap-config` at mga kopya ng dalawang files `nilalaman/erddap` bago ang ERDDAP Nagsisimula ang lalagyan.
 
 Gumawa ng talaksang may pangalan `Paglalagay.yaml` :
 
@@ -146,21 +146,21 @@ spec:
 ```
 -  **TZ** : Itakda ang timezone para sa Tomcat server at ERDDAP™ mga troso.
 
--  **TOMCAT_USTER_ID & TOMCAT_GROUP_ID** : Sa pamamagitan ng default, ang ERDDAP™ Ang container ay tumatakbo Tomcat bilang isang espesipikong gumagamit. Kung ang tuloy-tuloy na volume na inilagay sa /erddapData ay pag-aari ng ibang user/group ID sa inyong host storage system, ERDDAP™ ay babagsak dahil sa pagpapahintulot sa mga pagkakamali. Ang pagtatakda ng mga variable na ito ay pumupuwersa kay Tomcat na tumakbo kasama ang mga katambal na ID.
+-  **TOMCAT USTER ID & TOMCAT GROUP ID** : Sa pamamagitan ng default, ang ERDDAP™ Ang container ay tumatakbo Tomcat bilang isang espesipikong gumagamit. Kung ang walang tigil na volume na nakakabit sa /erddapData ay pag-aari ng ibang user/group ID sa inyong host storage system, ERDDAP™ ay babagsak dahil sa pagpapahintulot sa mga pagkakamali. Ang pagtatakda ng mga variable na ito ay pumupuwersa kay Tomcat na tumakbo kasama ng mga katambal na ID.
 
     :::tip
 Hanapin ang inyong user UID sa server kung saan ganito ang NFS mount: `id -u <your-user_name> ` . Ibabalik nito ang halaga ng numero na kailangan mo.
     :::
 
--  ** ERDDAP _baseUrl & ERDDAP _BaseHtps Url** : Kailan ERDDAP™ ay tumatakbo sa Kubernetes sa likod ng isang Serbisyo at isang Inggress, sa tingin ni Tomcat ito ay naglilingkod sa trapiko sa lokal na holst:8080. Ang mga pagbabagong ito ay nangingibabaw ERDDAP 'di panloob na henerasyon ng URL kaya't nag-uugnay (tulad ng iyong logo ng kaugalian o mga link ng dataset) Hanggang sa pangalang public-facing domain.
+-  ** ERDDAP baseUrl & ERDDAP baseHtpsUrl** : Kailan ERDDAP™ ay tumatakbo sa Kubernetes sa likod ng isang Serbisyo at isang Inggress, sa tingin ni Tomcat ito ay naglilingkod sa trapiko sa lokal nahost:8080. Ang mga pagbabagong ito ay nangingibabaw ERDDAP 'di panloob na henerasyon ng URL kaya't nag-uugnay (tulad ng iyong logo ng kaugalian o mga link ng dataset) Hanggang sa pangalang public-facing domain.
 
 :::pansinin
-Kung ikaw ay nagpapatakbo ng hiwalay na Production at QA environments, maging maingat sa pagbabahagi ng isang PVC. Ang pag - aalis o pag - aalis ng nakuhang impormasyon sa isang kapaligiran ay agad na makaaapekto sa isa pa. Nagawa namin ito sa pamamagitan ng paglalagay ng mga sapin para sa QA at Production at pagdaragdag ng mga subfolder para sa bawat balot. Ito ay pumapayag sa amin na subukin ang QA sa pamamagitan ng isang QA datasets. XML bago hawakan ang produksyon.
+Kung ikaw ay nagpapatakbo ng hiwalay na Production at QA kapaligiran, maging maingat sa pagbabahagi ng isang PVC. Ang pag - aalis o pag - aalis ng impormasyon sa isang kapaligiran ay agad na makaaapekto sa isa pa. Nagawa namin ito sa pamamagitan ng paglalagay ng mga sapin para sa QA at Production at pagdaragdag ng mga subfolder para sa bawat balot. Ito ay pumapayag sa amin na subukin ang QA sa pamamagitan ng isang QA datasets. XML bago hawakan ang produksyon.
 :::
 ---
 
 ## 3. Networking: Paglilingkod at mga Inggles
-Upang ilantad ang iyong sarili ERDDAP™ Pawang sa web, kailangan mo ng isang Serbisyo upang matahak ang internasyunal na cluster traffic, at isang Ingress upang itali ito sa isang pampublikong pangalan ng DNS.
+Upang ilantad ang iyong sarili ERDDAP™ Pawang sa web, kailangan mo ng isang Serbisyo upang matahak ang internasyunal na cluster traffic, at isang Ingress upang maitali ito sa isang pampublikong pangalan ng DNS.
 
 Gumawa ng talaksang may pangalan `paglilingkod.` :
 ```yaml
@@ -209,8 +209,8 @@ spec:
               name: http
 ```
 ---
-## 4. Kumokontrol sa Kapaligiran sa Pamamagitan ng Kustomiks
-Habang lumalaki ang iyong pangangailangan, ang namamahala sa indibiduwal na mga file ng YAML para sa iba't ibang kapaligiran (e.g., QA vs. Production) nagiging error-prone. Ang Kustomize ay nagpapahintulot sa iyo na bigyang kahulugan ang isang "Base" configuration at pagkatapos ay ikapit ang "Overlays" sa mga tweak setting para sa mga espesipikong kapaligiran. Sa inyong libingan sa GitHub, ayusin ang mga file na gaya ng sumusunod:
+## 4. Kumokontrol ng Kapaligiran sa Pamamagitan ng Kustomiks
+Habang lumalaki ang iyong pangangailangan, ang namamahala sa indibiduwal na mga file ng YAML para sa iba't ibang kapaligiran (e.g., QA vs. Production) nagiging error-prone. Ang Kustomize ay nagpapahintulot sa iyo na bigyang kahulugan ang isang "Base" configuration at pagkatapos ay ikapit ang "Overlays" sa mga tweak setting para sa mga espesipikong kapaligiran. Sa inyong libingan sa GitHub, isaayos ang mga file na gaya ng sumusunod:
 
 ```text
 erddap/
@@ -234,7 +234,7 @@ erddap/
         └── kustomization.yaml
 ```
 
-Gumawa ng `mustomisasyon.yaml` ng talaksan upang tipunin ang lahat ng yaman at i - map ang iyong custom setup at datasets XML files. Ang mga ito ay madadaanan mo ERDDAP™ docker image kapag naka - set upang mapaganda mo ang iyong hitsura ERDDAP™ pahina at magdagdag ng mga dataset mula sa iyong libingan ng GitHub habang hinahayaang ilagay `Kumbinasyon` ireserba ang mga ito sa iyong paghahanda.
+Gumawa ng `mustomisasyon.yaml` ay nag-iipon ng lahat ng yaman at mapa ng iyong custom setup at datasets XML files. Ang mga ito ay daraan sa iyong katawan ERDDAP™ docker image kapag naka - set upang mapaganda mo ang iyong hitsura ERDDAP™ pahina at magdagdag ng mga dataset mula sa iyong reposition ng GitHub habang hinahayaan `Kumbinasyon` ireserba ang mga ito sa iyong paghahanda.
 
 #### Base ( `base/kustomisasyon.yaml` ) 
 Ang base kustomization ay basta nagdudurulot sa iyong pangunahing yaman na ibinahagi sa ibayo ng mga balot. Iniingatan namin ang produksiyon ` datasets.xml ` at `setup.xml` sa base at ang mga ito ay updated lamang pagkatapos ng pagsubok sa QA.
@@ -267,15 +267,15 @@ tinatangkilik:
 - ingress.yaml
 Tagapagpaganap:
 - Pangalan: setup-xml
-pag - uugali: Palitan ang # Ang surpasiyong ito ay gagamit ng lokal na setup file na may logo link mula sa QA URL.
+Pag-uugali: palitan # Ito surge ay gagamit ng lokal na setup file na may logo link mula sa QA URL.
 mga talaksan:
   - setup.xml
 - Pangalan: datasets-xml
-pag - uugali: Palitan ang # Ang surpasiyong ito ay gagamit ng mga lokal na dataset na xml upang i-update ang mga dataset na xml sa produksyon ng QA.
+gawi: palitan ang # Ito ay magreresulta sa lokal na datasets xml upang i-update ang datasets xml sa QA stappingment.
 mga talaksan:
   -  datasets.xml 
 mga patse:
-- Path: pagpopondo. Pakulubot
+- Path: pangangailangan.yaml
 Pangalang Panlapi: qa-
 Pangalan:
 - ay kinabibilangan ng mga skektor: totoo
@@ -292,7 +292,7 @@ tinatangkilik:
 - .././basse
 - ingress.yaml
 mga patse:
-- Path: pagpopondo. Pakulubot
+- Path: pangangailangan.yaml
 ```
 
 :::info

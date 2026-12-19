@@ -1,6 +1,6 @@
 # Come Preparare il Tempo ERDDAP™ su Kubernetes
 
-Sfruttamento ERDDAP™ su Kubernetes fornisce un ambiente scalabile e resiliente per il tuo server dati. Questa guida copre i componenti essenziali necessari per ospitare ERDDAP™ utilizzando standard Kubernetes si manifesta, tra cui la gestione dello storage persistente, la distribuzione dell'applicazione, la configurazione della rete e la generazione di nuovi XML di dataset direttamente dall'interno del cluster.
+Sfruttamento ERDDAP™ su Kubernetes fornisce un ambiente scalabile e resiliente per il tuo server dati. Questa guida copre i componenti essenziali necessari per ospitare ERDDAP™ utilizzando i manifesti Kubernetes standard, inclusa la gestione dello storage persistente, la distribuzione dell'applicazione, la configurazione della rete e la generazione di nuovi XML di dataset direttamente dall'interno del cluster.
 
 ## Prerequisiti
 Prima di iniziare, assicuratevi di avere:
@@ -34,14 +34,14 @@ spec:
 
 ----
 
-## 2. The ERDDAP™ Distribuzione
+## 2. Il ERDDAP™ Distribuzione
 Il manifesto di distribuzione gestisce il ERDDAP™ pod stesso. Si consiglia di utilizzare l'immagine ufficiale erddap/erddap Docker con supporto a lungo termine.
 
 :::Informazioni
-A partire da novembre 2026, [v2.31.3](https://github.com/erddap/erddap/pkgs/container/erddap) era l'ultima versione. È saggio ri-deploy di tanto in tanto per tenere il passo con vulnerabilità di sicurezza.
+A partire da novembre 2026, [V2.31.3](https://github.com/erddap/erddap/pkgs/container/erddap) era l'ultima versione. È saggio ri-deploy di tanto in tanto per tenere il passo con vulnerabilità di sicurezza.
 :::
 
-In questa configurazione, iniettiamo le variabili dell'ambiente chiave per gestire le impostazioni del fuso orario, assicurati che Tomcat abbia le autorizzazioni di lettura/scrittura corrette per il volume di archiviazione e dica ERDDAP™ come indirizzare correttamente gli URL quando siede dietro un Kubernetes Ingress. Supportiamo anche il PVC per `Traduzione:`   (il default `BigParentDirectory` ) . Dal v2.31 viene eseguito il punto di ingresso dell'immagine `Chown -R` su `/usr/local/tomcat/content/erddap` ed esce in caso di guasto, quindi la sola lettura ConfigMaps ( `setup.xml` ♪ ` datasets.xml ` ) non può essere montato direttamente lì. Invece, un `copy-config` init contenitore monta i ConfigMaps sotto `/erddap-config` e copia entrambi i file nel `contenuto/erddap` volume prima del ERDDAP il contenitore inizia.
+In questa configurazione, iniettiamo variabili di ambiente chiave per gestire le impostazioni della fuso orario, assicurati che Tomcat abbia le autorizzazioni di lettura/scrittura corrette per il volume di archiviazione e dica ERDDAP™ come indirizzare correttamente gli URL quando siede dietro un Kubernetes Ingress. Supportiamo anche il PVC per `Traduzione:`   (il default `BigParentDirectory` ) . Dal v2.31 viene eseguito il punto di ingresso dell'immagine `Chown -R` su `/usr/local/tomcat/content/erddap` ed esce in caso di guasto, quindi la sola lettura ConfigMaps ( `setup.xml` ♪ ` datasets.xml ` ) non può essere montato direttamente lì. Invece, un `copy-config` init contenitore monta i ConfigMaps sotto `/erddap-config` e copia entrambi i file nel `contenuto/erddap` volume prima del ERDDAP il contenitore inizia.
 
 Creare un file chiamato `distribuzione.yaml` :
 
@@ -144,17 +144,17 @@ spec:
         configMap:
           name: datasets-xml
 ```
--  **TZ** : Imposta il fuso orario per il server Tomcat e ERDDAP™ tronchi.
+-  **TZ** : Imposta il fuso orario del server Tomcat e ERDDAP™ tronchi.
 
--  **TOMCAT_USER_ID & TOMCAT_GROUP_ID** : Per impostazione predefinita, il ERDDAP™ contenitore gestisce Tomcat come utente specifico. Se il volume persistente montato su /erddapData è di proprietà di un diverso ID utente/gruppo sul sistema di archiviazione host, ERDDAP™ si schianterà a causa di errori negati permessi. Impostare queste variabili costringe Tomcat a eseguire con gli ID corrispondenti.
+-  **TOMCAT USER ID & TOMCAT GROUP ID** : Per impostazione predefinita, il ERDDAP™ contenitore gestisce Tomcat come utente specifico. Se il volume persistente montato su /erddapData è di proprietà di un diverso ID utente/gruppo sul sistema di archiviazione host, ERDDAP™ si schianterà a causa di errori negati permessi. Impostare queste variabili costringe Tomcat a eseguire con gli ID corrispondenti.
 
     :::punta
 Trova il tuo utente UID sul server in cui il supporto NFS è così: `Id -u <your-user_name> ` . Questo restituirà il valore numerico di cui hai bisogno.
     :::
 
--  ** ERDDAP _baseUrl &gt; ERDDAP _baseHttps Ur** : Quando ERDDAP™ corre a Kubernetes dietro un Servizio e un Ingresso, Tomcat pensa che stia servendo il traffico su localhost:80. Queste variabili sovrascrivono ERDDAP 'la generazione interna di URL in modo che i collegamenti (come il vostro logo personalizzato o collegamenti di dataset) correttamente risolvi il tuo nome di dominio pubblico.
+-  ** ERDDAP baseUrl &gt; ERDDAP baseHttpsUrl** Quando ERDDAP™ corre a Kubernetes dietro un Servizio e un Ingresso, Tomcat pensa che stia servendo il traffico su localhost:80. Queste variabili sovrascrivono ERDDAP 'la generazione interna di URL in modo che i collegamenti (come il vostro logo personalizzato o collegamenti di dataset) correttamente risolvi il tuo nome di dominio pubblico.
 
-:::Nota
+:::nota
 Se si esegue ambienti di produzione separati e QA, essere cauti sulla condivisione di un singolo PVC. La modifica o la cancellazione dei dati memorizzati nella cache in un ambiente influenzerà immediatamente l'altro. Gestiamo questo utilizzando sovrapposizioni di distribuzione per QA e Produzione e aggiungendo sottocartelle per ogni sovrapposizione. Questo ci permette di testare su QA con un set di dati QA. XML prima di toccare la distribuzione di produzione.
 :::
 ---
@@ -267,7 +267,7 @@ risorse:
 - ingress.yaml
 configMapGenerator:
 - nome: setup-xml
-comportamento: sostituire # Questo override utilizzerà il file di configurazione locale con il link del logo dell'URL QA.
+comportamento: sostituire # Questo override utilizzerà il file di configurazione locale con il link logo dell'URL QA.
 file:
   - setup.xml
 - nome: datasets-xml
@@ -275,7 +275,7 @@ comportamento: sostituire # Questo override utilizzerà i set di dati locali xml
 file:
   -  datasets.xml 
 patch:
-- percorso: implementazione. Ciao.
+- percorso: deploy.yaml
 nomePrefisso: qa-
 etichette:
 - includereSelettori: vero
@@ -292,7 +292,7 @@ risorse:
 - .././base
 - ingress.yaml
 patch:
-- percorso: implementazione. Ciao.
+- percorso: deploy.yaml
 ```
 
 :::info
