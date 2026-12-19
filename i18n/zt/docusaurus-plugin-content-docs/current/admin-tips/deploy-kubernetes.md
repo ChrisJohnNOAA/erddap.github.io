@@ -1,17 +1,17 @@
 # 如何部署 ERDDAP™ 在 Kubernetes 上
 
-部署 ERDDAP™ 在 Kubernetes 上, 您的數據伺服器提供了可縮放的、有弹性的環境 。 本指南涵盖主机所需的基本部件。 ERDDAP™ 使用標準 Kubernetes 顯示, 包括管理持續儲存, 部署應用程式, 配置網路, 直接從群組內產生新的數據集 XML 。
+部署 ERDDAP™ 在 Kubernetes 上, 您的數據伺服器提供了可伸縮的、有弹性的環境 。 本指南涵盖主机所需的基本部件。 ERDDAP™ 使用標準的 Kubernetes 表單, 包括管理持續儲存, 部署應用程式, 配置網路, 直接從群組內產生新的數據集 XML 。
 
 ## 先决条件
 在你開始之前,一定要有:
 - 正在运行的 Kubernetes 群組
--  `ku` 安裝和配置以與您的群組通訊
+-  `ku` 安裝與設定以與您的群組通訊
 - 能夠建立持久性音量的儲存提供器 (逐) 
 - 你的 `設定. xml` 和 ` datasets.xml ` 準備上載
 - --
 
-## 1. 永久儲存 (聚氯乙烯) 
- ERDDAP™ 需要持續儲存以維持快取檔案、紀錄, 并狀態跨越 cock 重启 。 使用a `持久性要求`   (聚氯乙烯) 确保您 `大家长會`   (在哪里 ERDDAP™ 儲存其產生的資料) 如果吊艙掉下來, 不會失去。 此音量也可以連結到您的資料儲存位置 。
+## 1. 长期储存 (聚氯乙烯) 
+ ERDDAP™ 需要持續儲存以維持快取檔案、紀錄, 并狀態跨越 cock 重新啟動 。 使用a `持續要求`   (聚氯乙烯) 确保您 `大家长會`   (在哪里 ERDDAP™ 儲存其產生的資料) 如果吊艙掉下來, 不會丟掉。 此音量也可以連結到您的資料儲存位置 。
 
 建立名为檔案 `pvc.yaml (日文)` 像這樣:
 ```yaml
@@ -29,21 +29,21 @@ spec:
 ```
 
 :::提示
- **注:** 您的庫藏供應商需要建立 Kubernetes 群組的數量申請 并給你 `儲存層Name` 在你連接它之前
+ **注:** 您的儲藏供應商需要建立 Kubernetes 群組的數量申請,并給你 `儲存層Name` 在你連接它之前
 :::
 
 - - - -
 
-## 2. 其 ERDDAP™ 部署
+## 2. 本 ERDDAP™ 部署
 部署表管理 ERDDAP™ 躲起來 我們建議使用官方的 erddap/erddap Docker 影像,
 
 :::信息
 截至2026年11月, [v2.31.3](https://github.com/erddap/erddap/pkgs/container/erddap) 是最新版本。 偶爾重新部署是明智的,
 :::
 
-在此設定中, 我們插入關鍵環境變數來處理時區設定, 確保Tomcat有正確的讀/ 寫儲存音量的權限, 並告知 ERDDAP™ 坐在 Kubernetes 入侵 后面時如何正确路徑 URL 。 我們把聚氯乙烯升到 `/ erddapData 資料`   (默认 `大家长會` ) . 自 v2.31 起, 影像入口執行 `色調 - R` 於 `/usr/ 本地/tomcat/內容/erddap` 在失敗時退出, 所以只讀配置Maps ( `設定. xml` , ` datasets.xml ` ) 不能直接挂載在那里。 相反,a `复制配置` init 容器上載配置圖 `/ erddap 配置` 將檔案复制到 `內容/ erddap` 音量之前 ERDDAP 容器開始 。
+在此設定中, 我們插入關鍵環境變數來處理時區設定, 确保Tomcat對儲存音量有正確的讀/寫權限, 並告訴 ERDDAP™ 坐在 Kubernetes 入侵 后面時如何正确路徑 URL 。 我們把聚氯乙烯升到 `/erddapData 資料`   (默认 `大家长會` ) 。自 v2.31 起,影像入口執行 `色調 - R` 於 `/usr/本地/tomcat/內容/erddap` 在失敗時退出, 所以只讀配置Maps ( `設定. xml` , ` datasets.xml ` ) 不能直接安裝在那里 。 相反,a `复制配置` init 容器上載配置圖 `/ erddap 配置` 將檔案复制到 `內容/ erddap` 音量之前 ERDDAP 容器開始 。
 
-建立名为檔案 `已部署。` :
+建立名为檔案 `部署。` :
 
 ```yaml
 apiVersion: apps/v1
@@ -144,23 +144,23 @@ spec:
         configMap:
           name: datasets-xml
 ```
--  **TZ** : 設定Tomcat 伺服器的時區, ERDDAP™ 木
+-  **TZ** : 設定Tomcat伺服器的時區, ERDDAP™ 木
 
--  **TOMCAT_USER_ID & TOMCAT_GROUP_ID** : 默认, ERDDAP™ 容器以特定使用者的身份運行 。 如果挂載到( erddapData) 的持續音量是由您主機儲存系統上不同的使用者/ 群組 ID 擁有的, ERDDAP™ 會因為被拒絕的權限而崩溃 。 設定這些變數迫使 Tomcat 用匹配的ID 執行 。
+-  **TOMCAT USER ID & TOMCAT GROUP ID** : 默认 ERDDAP™ 容器以特定使用者的身份运行 Tomcat。 如果挂載到( erddapData) 的持續音量是由您主機儲存系統上不同的使用者/ 群組 ID 擁有的, ERDDAP™ 會因為被拒絕的權限而崩溃 。 設定這些變數迫使 Tomcat 用匹配的ID 執行 。
 
     :::提示
-在 NFS 挂载的伺服器上找到您的使用者 UID : `id - u <your-user_name> ` . 這會傳回您需要的數值 。
+在 NFS 挂载的伺服器上尋找您的使用者 UID : `id - u <your-user_name> ` 。這會傳回您需要的數值 。
     :::
 
--  ** ERDDAP 基底Url( B) ERDDAP 基数(_B) 網址** : 什麼時候 ERDDAP™ Tomcat認為它提供交通服務, 這些變數覆蓋 ERDDAP 內部的 URL 產生, 以便連結 (如您的自訂標籤或數據集連結) 正确決定你的公開域名
+-  ** ERDDAP 基底Url( B) ERDDAP 基數HttpsUrl** : 何时 ERDDAP™ Tomcat認為它提供交通服務於當地主機:8080。 這些變數覆蓋 ERDDAP 內部 URL 產生, 以便連結 (如您的自訂標籤或數據集連結) 正确決定你的公開域名
 
 :::注
-如果你正在執行不同的製作與QA環境, 請小心分享一個 PVC 。 在一個環境中修改或刪除缓存的資料會立即影響另一個 。 我們使用 QA 和 Production 的 部署覆寫來管理它, 並為每個覆寫增加子目錄 。 這可以讓我們用 QA 的數據集在 QA 上測試 。 XML 在觸碰製作部署前
+若您在 Production 和 QA 環境中執行, 請小心分享單個 PVC 。 在一個環境中修改或刪除缓存的資料會立即影響另一個 。 我們使用 QA 和 Production 的部署覆寫來管理這個, 並且為每個覆寫加入子目錄 。 這可以讓我們用 QA 的數據集在 QA 上測試 。 XML在觸摸製作部署前
 :::
 ---
 
-## 3. 建立網路:服務和入侵
-為了揭露你 ERDDAP™ 在網絡上,你需要一個服務 導引內部群體交通, 以及一個入侵者把它捆綁到一個公共的 DNS 名稱。
+## 3. 联网:服务和入侵
+為了揭露你 ERDDAP™ 呼叫網上,你需要一個服務 導引內部群體交通, 以及一個入侵者將它固定在一個公共的 DNS 名稱上。
 
 建立名为檔案 `服務. yaml` :
 ```yaml
@@ -178,7 +178,7 @@ spec:
       targetPort: 8080
 ```
 
-建立名为檔案 `入侵。` :
+建立名为檔案 `入侵` :
 ```yaml
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -209,8 +209,8 @@ spec:
               name: http
 ```
 ---
-## 4. 用 Kustomize 管理環境
-随着您的部署增加, 管理不同環境的 YAML 檔案 (例如,质量保证与生产) 容易出錯 Kustomize 允許您定義「 Base」 設定, 然后對特定環境的 tweak 設定套用「 覆寫 」 。 在您的 GitHub 主目錄中, 檔案排列如下 :
+## 4. 与Kustomize管理環境
+随着您的部署增加, 管理不同環境的 YAML 文件 (例如,质量保证与生产) 容易出錯 Kustomize 允許您定義「 Base 」 設定, 然后將「 覆寫 」 套用於特定環境的變更設定 。 在您的 GitHub 主目錄中, 檔案排列如下 :
 
 ```text
 erddap/
@@ -234,10 +234,10 @@ erddap/
         └── kustomization.yaml
 ```
 
-建立 `kustomization.yaml (中文(简体) ).` 以收集所有資源并映射您的自訂設定和資料集 XML 文件。 這些會傳到你身上 ERDDAP™ 已部署時嵌入影像, 以便您可以樣式 ERDDAP™ 並加入您 GitHub 主目錄中的數據集 `暫停` 傳布到您的部署。
+建立 `kustomization.yaml (中文(简体) ).` 要收集所有資源的檔案, 並映射您的自訂設定和資料集 XML 檔。 這些會傳到你身上 ERDDAP™ 已部署時嵌入影像, 以便您可以樣式 ERDDAP™ 並加入您 GitHub 主目錄中的數據集 `暫停` 傳布到您的部署。
 
 #### 基底 ( `基底/ kustomization.yaml` ) 
-基底的Kustominization只是捆綁了您在覆蓋上共享的核心資源。 我們保留製作 ` datasets.xml ` 和 `設定. xml` 在底部,只有在QA測試后才能更新。
+基底的Kustominization只是捆綁了您在覆蓋中共享的核心资源。 我們保留製作 ` datasets.xml ` 和 `設定. xml` 在底部,只有在QA測試后才能更新。
 
 ```yaml
 apiVersion: kustomize.config.k8s.io/v1beta1
@@ -261,21 +261,21 @@ Here's an example of the QA overlay that patches onto base:
 ```yaml
 apiVersion: kustomize.config.k8s.io/v1β1
 類型: Kustomization
-命名空格 : <your-erddap-namespace> 
+命名空間 : <your-erddap-namespace> 
 資源 :
 - ././基地
-- 入侵。
+- 入侵
 配置 MapGenerator :
 - 名稱: 設定- xml
-行為: 取代 # 此覆蓋會使用 QA URL 的標籤連結 。
+行為 : 取代 # 此覆寫會使用 QA URL 的標籤連結 。
 文件 :
   - 設定. xml
 - 名稱: 数据集- xml
-行為: 取代 # 此覆蓋會使用本地端的數據集 xml 來更新 QA 部署中的數據集 xml 。
+行為 : 取代 # 此覆蓋會使用本地端的数据集 xml 來更新 QA 部署中的数据集 xml 。
 文件 :
   -  datasets.xml 
 补丁 :
-- 路徑: 部署。 耶
+- 路徑: 部署. yaml
 前缀: qa -
 標籤 :
 - 包含選取者: 真
@@ -287,12 +287,12 @@ And here's the corresponding Production `kustomization`:
 ```yaml
 apiVersion: kustomize.config.k8s.io/v1β1
 類型: Kustomization
-命名空格 : <your-erddap-namespace> 
+命名空間 : <your-erddap-namespace> 
 資源 :
 - ././基地
-- 入侵。
+- 入侵
 补丁 :
-- 路徑: 部署。 耶
+- 路徑: 部署. yaml
 ```
 
 :::info

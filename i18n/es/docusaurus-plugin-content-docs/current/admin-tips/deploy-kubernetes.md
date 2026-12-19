@@ -1,6 +1,6 @@
 # Cómo Despliegar ERDDAP™ on Kubernetes
 
-Despliegue ERDDAP™ en Kubernetes proporciona un entorno escalable y resistente para su servidor de datos. Esta guía cubre los componentes esenciales necesarios para acoger ERDDAP™ usando estándar Kubernetes se manifiesta, incluyendo la gestión del almacenamiento persistente, el despliegue de la aplicación, la configuración de redes y la generación de nuevos XML de conjunto de datos directamente desde el grupo.
+Despliegue ERDDAP™ en Kubernetes proporciona un entorno escalable y resistente para su servidor de datos. Esta guía cubre los componentes esenciales necesarios para acoger ERDDAP™ usando los manifiestos estándar de Kubernetes, incluyendo la gestión del almacenamiento persistente, el despliegue de la aplicación, la configuración de redes y la generación de nuevos XML de conjunto de datos directamente desde el grupo.
 
 ## Prerrequisitos
 Antes de comenzar, asegúrese de que tiene:
@@ -144,23 +144,23 @@ spec:
         configMap:
           name: datasets-xml
 ```
--  **TZ** : Establece la zona horaria para el servidor Tomcat y ERDDAP™ troncos.
+-  **TZ** : Establece la zona horaria para el servidor Tomcat ERDDAP™ troncos.
 
--  **TOMCAT_USER_ID** : Por defecto, el ERDDAP™ container ejecuta Tomcat como un usuario específico. Si el volumen persistente montado en /erddapData es propiedad de un ID de usuario/grupo diferente en su sistema de almacenamiento de host, ERDDAP™ se estrellará debido al permiso negado errores. La configuración de estas variables obliga a Tomcat a funcionar con los IDs correspondientes.
+-  **TOMCAT USER ID** : Por defecto, el ERDDAP™ container ejecuta Tomcat como un usuario específico. Si el volumen persistente montado en /erddapData es propiedad de un ID de usuario/grupo diferente en su sistema de almacenamiento de host, ERDDAP™ se estrellará debido al permiso negado errores. La configuración de estas variables obliga a Tomcat a funcionar con los IDs correspondientes.
 
     :::punta
-Encuentre su usuario UID en el servidor donde el montaje NFS es así: `id -u <your-user_name> ` . Esto devolverá el valor numérico que necesita.
+Encuentre su usuario UID en el servidor donde el montaje NFS es así: `id -u <your-user_name> ` Esto devolverá el valor numérico que necesita.
     :::
 
--  ** ERDDAP _baseUrl &gt; ERDDAP _baseHtps Url** : Cuando ERDDAP™ corre en Kubernetes detrás de un Servicio y un Ingress, Tomcat piensa que está sirviendo tráfico en localhost:8080. Estas variables anulan ERDDAP 's internal URL generation so that links (como su logotipo personalizado o enlaces de conjunto de datos) resolver correctamente su nombre de dominio público.
+-  ** ERDDAP baseUrl &gt; ERDDAP baseHtpsUrl** Cuando ERDDAP™ corre en Kubernetes detrás de un Servicio y un Ingress, Tomcat piensa que está sirviendo tráfico en localhost:8080. Estas variables anulan ERDDAP 's interna generación URL de modo que enlaces (como su logotipo personalizado o enlaces de conjunto de datos) resolver correctamente su nombre de dominio público.
 
 :::nota
-Si usted está ejecutando entornos separados de producción y QA, sea cauteloso sobre compartir un solo PVC. Modificar o eliminar los datos de caché en un entorno afectará inmediatamente al otro. Gestionamos esto usando superposiciones de implementación para QA y Producción y agregando subcarpetas para cada superposición. Esto nos permite probar en QA con un conjunto de datos QA. XML antes de tocar el despliegue de producción.
+Si usted está ejecutando entornos separados de producción y QA, tenga cuidado con compartir un solo PVC. Modificar o eliminar los datos de caché en un entorno afectará inmediatamente al otro. Gestionamos esto usando superposiciones de implementación para QA y Producción y agregando subcarpetas para cada superposición. Esto nos permite probar en QA con un conjunto de datos QA. XML antes de tocar el despliegue de producción.
 :::
 ---
 
-## 3. Redes: Servicio e Ingresos
-Para exponer tu ERDDAP™ pod a la web, necesita un Servicio para trazar el tráfico interno de racimo, y un Ingress para atarlo a un nombre DNS público.
+## 3. Networking: Service and Ingress
+Para exponer tu ERDDAP™ pod a la web, usted necesita un Servicio para la ruta del tráfico de racimo interno, y un Ingress para atar a un nombre DNS público.
 
 Crear un archivo llamado `service.yaml` :
 ```yaml
@@ -275,9 +275,9 @@ comportamiento: reemplazar # Esta anulación utilizará los conjuntos de datos l
 archivos:
   -  datasets.xml 
 parches:
-- ruta: despliegue. Yaml
+- ruta: implementación.yaml
 nombrePrefijo: qa-
-Etiquetas:
+etiquetas:
 - incluyeSeleccionistas: verdadero
 pares:
 medio ambiente: qa
@@ -292,7 +292,7 @@ recursos:
 - ../
 - ingress.yaml
 parches:
-- ruta: despliegue. Yaml
+- ruta: implementación.yaml
 ```
 
 :::info

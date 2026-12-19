@@ -1,19 +1,19 @@
-# Miten ottaa käyttöön ERDDAP™ Kubernetes
+# Miten käynnistät ERDDAP™ "Kubernetes"
 
-Käyttäminen ERDDAP™ Kubernetes tarjoaa skaalautuvan ja kestävän ympäristön palvelimellesi. Tämä opas kattaa isännöintiin tarvittavat olennaiset osat. ERDDAP™ Käyttämällä standardia Kubernetes ilmenee, mukaan lukien jatkuvan varastoinnin hallinta, sovelluksen käyttöönotto, verkostoitumisen konfigurointi ja uusien XML-tietojen tuottaminen suoraan klusterista.
+Käyttöönotto ERDDAP™ Kubernetes tarjoaa skaalautuvan ja joustavan ympäristön datapalvelimellesi. Tämä opas kattaa keskeiset osat, joita tarvitaan ERDDAP™ Käyttämällä standardia Kubernetes manifestit, mukaan lukien jatkuvan varastoinnin hallinta, sovelluksen käyttöönotto, verkottumisen konfigurointi ja uusien tiedostojen XML:ien luominen suoraan klusterin sisältä.
 
 ## Edellytykset
-Ennen kuin aloitat, varmista, että:
-- Juoksija Kubernetes Cluster
--  `Kubect` asennettu ja konfiguroitu kommunikoimaan klusterin kanssa
-- Varastotoimittaja, joka pystyy luomaan pysyviä volyymejä (PV) 
-- Sinun `Asennus.xml` ja ` datasets.xml ` valmiina asennettavaksi
--------
+Ennen kuin aloitat, varmista:
+- Juokseva Kubernetes-rykelmä
+-  `kubektli` asennettu ja määritetty kommunikoimaan klusterisi kanssa
+- Varastontarjoaja, joka pystyy luomaan pysyviä määriä (PV) 
+- Sinun `setup.xml` sekä ` datasets.xml ` valmiina asennettavaksi
+-----
 
-## 1.1. Pysyvä säilytys (PVC) 
- ERDDAP™ Vaatii pysyvän tallennuksen säilyttääkseen välimuistitiedostoja, lokeja ja tilaa pod-käynnistyksessä. Käyttämällä a `PysyväVolumeClaim`   (PVC) Varmista, että sinun `isovanhemmat`   (missä missä ERDDAP™ tallentaa luotuja tietoja) Ei menetetä, jos potti laskee. Tämä volyymi voidaan liittää myös tallennustilaan, jossa raaka-ainetiedostot elävät.
+## 1. Pysyvä varastointi (PVC) 
+ ERDDAP™ vaatii jatkuvaa tallennusta säilyttää välimuistin tiedostoja, lokit, ja ilmoittaa koko kapseli käynnistää uudelleen. a `PersonalVolumeClaim`   (PVC) varmistaa, että `bigPentDirectory`   (jossa ERDDAP™ tallentaa luodut tiedot) ei mene hukkaan, jos kapseli kaatuu. Tämä määrä voidaan liittää myös tietojen tallennuspaikkaan, jossa raakadatatiedostot elävät.
 
-Luo tiedosto nimeltä `pvc.yaml` Kuten näin:
+Luo tiedosto nimeltä `PVc.yaml` Näin:
 ```yaml
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -28,22 +28,22 @@ spec:
       storage: 50Gi # Adjust based on your dataset sizes
 ```
 
-:::Vinkki
- **Huomautus:** Varastotoimittajan on perustettava Kubernetes-klusterin tilavuusvaatimus ja annettava sinulle `Varastointiluokka` Ennen kuin voit yhdistää siihen.
+:::kärki
+ **Huom:** Varastontarjoajan on perustettava määrä vaatimus Kubernetes klusteri ja antaa sinulle `storageClassName` Ennen kuin saat yhteyden siihen.
 :::
 
-------
+----
 
-## 2. The ERDDAP™ käyttöönotto
-Käyttöohje hallitsee ERDDAP™ Pod itse. Suosittelemme käyttämään virallista erddap/erddap Docker -kuvaa pitkällä aikavälillä.
+## 2. ERDDAP™ Käyttöönotto
+Käyttöönotto manifesti hallinnoi ERDDAP™ Itse kapseli. Suosittelemme käyttämään virallista erddap/erddap Docker-kuvaa pitkän aikavälin tuella.
 
-:::Info
-marraskuussa 2026, [V2.31.3](https://github.com/erddap/erddap/pkgs/container/erddap) Se oli viimeisin versio. On viisasta ottaa joskus uudelleen käyttöön turvallisuushaavoittuvuuksia.
+:::info
+Marraskuusta 2026 alkaen, [v2.31.3](https://github.com/erddap/erddap/pkgs/container/erddap) oli viimeisin versio. On viisasta ottaa ajoittain uudelleen käyttöön turvallisuusriskit.
 :::
 
-Tässä kokoonpanossa injektoimme keskeisiä ympäristömuuttujat käsittelemään aikavyöhykeasetuksia, varmistamaan, että Tomcatilla on oikeat luku-/kirjoitusoikeudet varastointitilavuuteen. ERDDAP™ Miten reitittää URL-osoitteet kun istuu Kubernetes Ingressin takana PVC:tä on myös `ErddapData`   (Oletusarvo `isovanhemmat` ) . V2.31:n jälkeen kuvan lähtökohta on `Kehittäjä: R` On `Käyttäjä/Paikallinen/Tomcat/Sisältö/Erddap` Epäonnistuminen, joten vain lukemistokartat ( `Asennus.xml` , ` datasets.xml ` ) Niitä ei voi suoraan asentaa. Sen sijaan a `Copy-config` Init ConfigMaps alla `Erddap-konfig` Kopioi molemmat tiedostot `Sisältö/erddap` volyymi ennen ERDDAP Kontti alkaa.
+Tässä konfiguraatiossa injektoimme keskeisiä ympäristömuuttujia aikavyöhykeasetuksiin, varmistamme, että Tomcatilla on oikeat luku-/kirjoitusoikeudet tallennustilavuuteen, ja kerromme ERDDAP™ miten oikein ohjata URL kun istuu takana Kubernetes Ingress. Kiinnitämme myös PVC `/erddapData`   (oletus `bigPentDirectory` ) . Koska v2.31 kuvan tulopiste toimii `cown - R` 8. `/usr/local/tomcat/content/erddap` ja poistuu epäonnistuessa, joten luku-vain asetukset ( `setup.xml` , ` datasets.xml ` ) ei voida asentaa suoraan sinne. Sen sijaan `kopioikonfig` init kontti asentaa ConfigMaps alla `/erddap-config` ja kopioida molemmat tiedostot `Sisällys` tilavuus ennen ERDDAP Kontti alkaa.
 
-Luo tiedosto nimeltä `Lähde: Yaml` :
+Luo tiedosto nimeltä `käyttöönotto.yaml` :
 
 ```yaml
 apiVersion: apps/v1
@@ -144,25 +144,25 @@ spec:
         configMap:
           name: datasets-xml
 ```
--  **T** : Aikavyöhyke Tomcat-palvelimelle ja ERDDAP™ Lokit.
+-  **TZ** : Asettaa aikavyöhykkeen Tomcat-palvelimelle ja ERDDAP™ lokit.
 
--  **TOMCAT_USER_ID & TomCAT_GROUP_ID Näytä tarkat tiedot** : Oletusarvoisesti, ERDDAP™ Tomcat toimii tiettynä käyttäjänä. Jos säilyvä tilavuus, joka on asennettu /erddapDataan, omistaa eri käyttäjä/ryhmätunnus isäntätallennusjärjestelmässäsi, ERDDAP™ Syynä ovat luvatut virheet. Näiden muuttujien asettaminen pakottaa Tomcatin kulkemaan yhteensopivien tunnisteiden kanssa.
+-  **TOMCAT USER ID & TOMCAT GROUP ID** : Oletuksena, ERDDAP™ Säiliö pitää Tomcatia tietynä käyttäjänä. Jos /erddapDataan asennettu jatkuva tilavuus on toisen käyttäjän/ryhmän tunnisteen omistuksessa isäntämuistissa, ERDDAP™ kaatuu, koska lupa evätty virheitä. Näiden muuttujien asettaminen pakottaa Tomcatin käyttämään vastaavia tunnuksia.
 
-    :::Vinkki
-Löydä käyttäjätunnuksesi palvelimelta, jossa NFS-vuori on tällainen: `_ _ U <your-user_name> ` . Tämä palauttaa tarvitsemasi numeroarvon.
+    :::kärki
+Etsi käyttäjäsi UID palvelimelta, jossa NFS-asennus on tällainen: `id-u <your-user_name> ` Tämä palauttaa tarvitsemasi numeroarvon.
     :::
 
--  ** ERDDAP _baseUrl & ERDDAP _baseHttps Url** : Milloin ERDDAP™ Kubernetes toimii palvelun ja Ingressin takana, ja Tomcat uskoo, että se palvelee liikennettä paikalla: 8080. Nämä muuttujat ylittävät ERDDAP Sisäinen URL-sukupolvi niin, että (kuten mukautettu logo tai dataset linkit) Oikein päätät julkisen verkkotunnuksen.
+-  ** ERDDAP BaseUrl & ERDDAP BaseHtpsUrl** : Milloin ERDDAP™ Kubernetes palvelu- ja ingressin takana Tomcat uskoo, että se palvelee liikennettä paikallisessahostissa:8080. Nämä muuttujat ohittavat ERDDAP 's sisäinen URL- sukupolvi niin, että linkit (kuten custom logo tai tiedostolinkkejä) oikein ratkaista sinun julkinen verkkotunnus.
 
 :::Huomautus
-Jos käytät erillisiä tuotanto- ja QA-ympäristöjä, ole varovainen yhden PVC:n jakamisesta. Muokkaamalla tai poistamalla välimuistitietoja yhdessä ympäristössä vaikuttaa välittömästi toiseen. Hallitsemme tätä käyttämällä QA: n ja tuotannon käyttöönottopäällysteitä ja lisäämme kuhunkin päällekkäisyyteen alikansioita. Tämä mahdollistaa QA: n testaamisen QA-datalla. XML ennen tuotantoa.
+Jos käytät erillisiä tuotanto- ja QA-ympäristöjä, ole varovainen yksittäisen PVC:n jakamisessa. Välimuistitietojen muuttaminen tai poistaminen yhdessä ympäristössä vaikuttaa välittömästi toiseen. Hoidamme tätä käyttämällä käyttöönotto päällekkäin QA ja Production ja lisäämällä alikansioita kunkin päällekkäin. Tämän avulla voimme testata QA-tiedostoilla. XML ennen tuotannon käyttöönottoa.
 :::
 ---
 
-## 3.3.3. Verkosto: Palvelu ja Ingress
-paljastamaan sinun ERDDAP™ verkkoon, tarvitset palvelun, joka reitittää sisäisen klusteriliikenteen, ja Ingress sitoa sen julkiseen DNS-nimeen.
+## 3. Verkostoituminen: Palvelu ja sisääntulo
+Paljastaa ERDDAP™ Kapseli verkkoon, tarvitset palvelun reitin sisäisen klusteriliikenteen, ja Ingress sitoa sen julkisen DNS nimi.
 
-Luo tiedosto nimeltä `Yaml` :
+Luo tiedosto nimeltä `service.yaml` :
 ```yaml
 apiVersion: v1
 kind: Service
@@ -178,7 +178,7 @@ spec:
       targetPort: 8080
 ```
 
-Luo tiedosto nimeltä `Sisäänkäynti.yaml` :
+Luo tiedosto nimeltä `ingress.yaml` :
 ```yaml
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -209,8 +209,8 @@ spec:
               name: http
 ```
 ---
-## 4.4. Ympäristöjen hallinta Kustomizella
-Kun käyttöönotto kasvaa, yksittäisten YAML-tiedostojen hallinta eri ympäristöissä. (QA vs. tuotanto) Siitä tulee virheellinen. Kustomizen avulla voit määrittää "Base"-asetuksen ja käyttää sitten "Overlays" tiettyjen ympäristöjen tweak-asetuksiin. GitHub-tietokoneessasi järjestä tiedostot seuraavasti:
+## 4. Ympäristöjen hallinta Kustomizella
+Kun käyttöönotto kasvaa, hallita yksittäisiä YAML-tiedostoja eri ympäristöissä (Esimerkiksi, QA vs. tuotanto) tulee virhealtis. Kustomize avulla voit määritellä "Base"-konfiguraation ja sitten soveltaa "Overlays" muuttaa asetuksia tiettyjen ympäristöjen. Järjestä tiedostot GitHub-arkistossasi seuraavasti:
 
 ```text
 erddap/
@@ -234,10 +234,10 @@ erddap/
         └── kustomization.yaml
 ```
 
-Luoda `Kustomointi.yaml` tiedosto kerätä kaikki resurssit ja kartoittaa mukautetun asennuksen ja tietoaineistot XML-tiedostot. Nämä siirtyvät sinun ERDDAP™ Docker-kuva, kun se on otettu käyttöön, jotta voit muotoilla ERDDAP™ sivu ja lisää tietoaineistoja GitHub-varastostasi antaessasi `Kustom` kartoittaa ne käyttöönottoon.
+Luo `kustomization.yaml` tiedosto kerätä kaikki resurssit ja kartoittaa mukautetun asetukset ja tiedostot XML-tiedostoja. Nämä menevät sinun ERDDAP™ Docker-kuva, kun käytössä, jotta voit tyylittää ERDDAP™ sivu ja lisää tiedostoja GitHub-arkistosta `kustomize` Kartoita heidät.
 
-#### Perusta ( `Perusta/kustomointi.yaml` ) 
-Peruskustomointi yksinkertaisesti yhdistää ydinresursseja jaettu päällysteiden. Pidämme tuotantoa ` datasets.xml ` ja `Asennus.xml` ja päivittää niitä vain testin jälkeen.
+#### Perus ( `emäs/kustomisation.yaml` ) 
+Base kustomisation yksinkertaisesti niputtaa ydinresurssit jaettu päällekkäin. Pidämme tuotannon. ` datasets.xml ` sekä `setup.xml` Perussa ja päivittää näitä vasta testauksen jälkeen QA.
 
 ```yaml
 apiVersion: kustomize.config.k8s.io/v1beta1
@@ -260,39 +260,39 @@ The overlay points to the base and adds environment-specific changes to allow te
 Here's an example of the QA overlay that patches onto base:
 ```yaml
 apiVersion: kustomize.config.k8s.io/v1beta1
-Alkuperäinen nimi: Kustomization
-Nimeke: <your-erddap-namespace> 
-Resursseja:
-- .. . . . . base
-- Sisäänkäynti.yaml
+laji: Kustomointi
+nimitila: <your-erddap-namespace> 
+resurssit:
+- ../../perus
+- ingress.yaml
 ConfigMapGenerator:
-- Alkuperäinen nimi: setup-xml
-Vaihtoehto # Tämä ylikuormitus käyttää paikallista asennustiedostoa QA-URL-osoitteen logoyhteydellä.
-Tiedostot:
-  - Asennus.xml
-- Alkuperäinen nimi: Datasets-xml
-Vaihtoehto # Tämä ylikuormitus käyttää paikallisia tietoaineistoja xml päivittää tietoaineistoja xml QA:n käyttöönotossa.
-Tiedostot:
+- nimi: setup-xml
+käyttäytyminen: korvata # Tämä ohitus käyttää paikallista asetustiedostoa logolinkki QA URL.
+tiedostot:
+  - setup.xml
+- nimi: tietoaineistot-xml
+käyttäytyminen: korvata # Tämä ohitus käyttää paikallisia tiedostoja xml päivittää tietoaineistot xml QA käyttöönotto.
+tiedostot:
   -  datasets.xml 
-Laatikot:
-- Reitti: käyttöönotto. Yaml
-Alkuperäinen nimi: qa-
-Etiketit:
-- Näyttelijät: Totta
+Laastarit:
+- polku: käyttöönotto.yaml
+nimiPrefix: qa-
+etiketti:
+- sisältääValikoijat: totta
 Pari:
-Ympäristö: Qa
+ympäristö: qa
 ```
 
 And here's the corresponding Production `kustomization`:
 ```yaml
 apiVersion: kustomize.config.k8s.io/v1beta1
-Alkuperäinen nimi: Kustomization
-Nimeke: <your-erddap-namespace> 
-Resursseja:
-- .. . . . . base
-- Sisäänkäynti.yaml
-Laatikot:
-- Reitti: käyttöönotto. Yaml
+laji: Kustomointi
+nimitila: <your-erddap-namespace> 
+resurssit:
+- ../../perus
+- ingress.yaml
+Laastarit:
+- polku: käyttöönotto.yaml
 ```
 
 :::info

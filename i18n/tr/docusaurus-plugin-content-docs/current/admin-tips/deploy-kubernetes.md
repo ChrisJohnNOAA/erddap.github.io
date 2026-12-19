@@ -1,6 +1,6 @@
 # Nasıl işe alınır ERDDAP™ Kubernetes
 
-Deploying ERDDAP™ Kubernetes, veri sunucunuz için ölçeklenebilir, dayanıklı bir ortam sağlar. Bu kılavuz, ev sahibi olmak için gerekli temel bileşenleri kapsar ERDDAP™ Standart kullanım standart kullanımı Kubernetes, kalıcı depolamayı yönetmek, uygulamayı dağıtmak, ağ kurmak ve küme içinde doğrudan yeni veri setlerini oluşturmak gibi ortaya çıkıyor.
+Deploying ERDDAP™ Kubernetes, veri sunucunuz için ölçeklenebilir, dayanıklı bir ortam sağlar. Bu kılavuz, ev sahibi olmak için gerekli temel bileşenleri kapsar ERDDAP™ Sürekli depolamayı yönetmek, uygulamayı dağıtmak, ağ kurmak ve küme içinde doğrudan yeni veri setlerini oluşturmak dahil olmak üzere standart Kubernetes'leri kullanmak.
 
 ## Ön Koşullar
 Başlamadan önce, sahip olmanızı sağlayın:
@@ -10,8 +10,8 @@ Başlamadan önce, sahip olmanızı sağlayın:
 - Senin Senin Senin `Kurulum.xml` ve ` datasets.xml ` Yüklemeye hazır olun
 ►
 
-## 1. Kalıcı Depolama (PVC PVC PVC) 
- ERDDAP™ Önbellek dosyaları, logları ve pod yeniden başlatmaları için kalıcı depolama gerektirir. Kullanımı `PersistentVolumeClaim`   (PVC PVC PVC) Sizin için emin olun `Büyük Parent Yönetmeny`   (nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede? ERDDAP™ Oluşturulan verilerini depolar) Bir pod aşağı giderse kaybolmaz. Bu hacim aynı zamanda ham veri dosyalarının yaşayacağınız veri depolama lokasyonuna da bağlanabilir.
+## 1. Persistent Storage (PVC PVC PVC) 
+ ERDDAP™ Önbellek dosyaları, logları ve pod yeniden başlatmaları için kalıcı depolama gerektirir. Kullanımı `PersistentVolumeClaim`   (PVC PVC PVC) Sizin için emin olun `Büyük ParentYönetmen`   (nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede nerede? ERDDAP™ Oluşturulan verileri depolar) Bir pod aşağı giderse kaybolmaz. Bu hacim aynı zamanda ham veri dosyalarının yaşayacağınız veri depolama konumunızla da ilişkilendirilebilir.
 
 Create a file named Create a file name `(İngilizce).` Bunun gibi:
 ```yaml
@@ -34,14 +34,14 @@ spec:
 
 ----
 
-## 2. The The The The The The The The ERDDAP™ Deployment
+## 2. ERDDAP™ Deployment
 Deployment ortaya çıkıyor ERDDAP™ pod'un kendisi. Resmi erddap/erddap Docker imajını uzun vadeli destekle kullanmayı tavsiye ederiz.
 
 :::Bilgi bilgi
 2026 Kasım itibariyle, [v2.31.31.31.3](https://github.com/erddap/erddap/pkgs/container/erddap) En son versiyondu. Bazen güvenlik açıklarını tutmak için yeniden çalışmak akıllıcadır.
 :::
 
-Bu yapılandırmada, zaman bölgesi ayarlarını ele almak için önemli çevresel değişkenleri enjekte ediyoruz, Tomcat'ın depolama hacmi için doğru okuma / yazma iznine sahip olmasını ve depolama hacmine ilişkin bilgilerine sahip olmasını sağlayın. ERDDAP™ Bir Kubernetes İngress arkasında otururken URL'leri nasıl doğru bir şekilde rotalayın. Ayrıca PVC'yi PVC'yi de aktık `/erddapData`   (varsayılan varsayılan `Büyük Parent Yönetmeny` ) . v2.31'den bu yana görüntü giriş noktası çalışır ` ch` Onda `/usr/local/tomcat/content/erddap` Başarısızlık üzerine çıkıyor, bu yüzden okuma-sadece ConfigMaps ( `Kurulum.xml` , ` datasets.xml ` ) Doğrudan oraya monte edilemez. Bunun yerine, bir `kopya- yapılandırılmış` Init konteyner, ConfigMaps'i altüst eder `/erddap- yapılandırılmış` Ve hem dosyaları hem de kopyalar `İçerik/erddap` Daha önce hacim ERDDAP konteyner başlar.
+Bu yapılandırmada, zaman bölgesi ayarlarını ele almak için önemli çevresel değişkenleri enjekte ediyoruz, Tomcat'ın depolama hacmi için doğru okuma / yazma iznine sahip olmasını ve depolama hacmine ilişkin bilgilerine sahip olmasını sağlayın. ERDDAP™ Bir Kubernetes İngress arkasında otururken URL'leri nasıl düzgün bir şekilde rotalayın. Ayrıca PVC'yi PVC'yi de aktık `/erddapData`   (varsayılan varsayılan `Büyük ParentYönetmen` ) . v2.31'den bu yana görüntü giriş noktası çalışır `büyü -` Onda `/usr/local/tomcat/content/erddap` Başarısızlık üzerine çıkıyor, bu yüzden okuma-sadece ConfigMaps ( `Kurulum.xml` , ` datasets.xml ` ) Doğrudan oraya monte edilemez. Bunun yerine, bir `kopya- yapılandırılmış` Init konteyner, ConfigMaps'i altüst eder `/erddap- yapılandırılmış` Ve hem dosyaları hem de kopyalar `İçerik/erddap` Daha önce hacim ERDDAP konteyner başlar.
 
 Create a file named Create a file name `Dağıtım.ya ml` :
 
@@ -144,15 +144,15 @@ spec:
         configMap:
           name: datasets-xml
 ```
--  **TZ** : Tomcat sunucusu için zaman bölgesi ayarlar ve ERDDAP™ loglar.
+-  **TZ** : Tomcat sunucusu ve zaman bölgesi ayarlar ERDDAP™ loglar.
 
--  **TOMCAT_USER_ID & TOMCAT_GROUP_ID** : Varsayılan olarak, ERDDAP™ konteyner, Tomcat'ı belirli bir kullanıcı olarak işletiyor. Eğer /erddapData'ya monte edilen kalıcı hacim, ev sahibi depolama sisteminizde farklı bir kullanıcı/grup kimliğine aitse, ERDDAP™ İzin verilen hataları nedeniyle kazaya uğrar. Bu değişkenleri ayarlama kimlikleri ile çalıştırmak için Tomcat'ı ayarlayın.
+-  **TOMCAT USER ID & TOMCAT GROUP ID** : Varsayılan olarak, ERDDAP™ konteyner, Tomcat'ı belirli bir kullanıcı olarak işletiyor. Eğer /erddapData'ya monte edilen kalıcı hacim, ev sahibi depolama sisteminizde farklı bir kullanıcı/grup kimliğine aitse, ERDDAP™ İzin verilen hataları nedeniyle kazaya uğrar. Bu değişkenleri ayarlama kimlikleri ile çalıştırmak için Tomcat'ı ayarlar.
 
     :::ipucu
 NFS Dağının böyle olduğu sunucuda kullanıcı UID'inizi bulun: `id -u <your-user_name> ` . Bu ihtiyacınız olan sayısal değeri geri getirecektir.
     :::
 
--  ** ERDDAP _baseUrl & ERDDAP _baseHttps Url** : When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When When ERDDAP™ Kubernetes'te bir Hizmet ve İngress arkasında çalışır, Tomcat yerelhost:8080'da trafik hizmet ettiğini düşünüyor. Bu değişkenler override ERDDAP “İç URL nesli bu yüzden bağlantılar (Özel logonuz veya dataset bağlantıları gibi) Doğru şekilde halka açık yüz alan adınıza karar verin.
+-  ** ERDDAP baseUrl & ERDDAP baseHttpsUrl** : Ne zaman: ERDDAP™ Kubernetes'te bir Hizmet ve İngress arkasında çalışır, Tomcat yerelhost:8080'da trafik hizmet ettiğini düşünüyor. Bu değişkenler override ERDDAP “İç URL nesli bu yüzden bağlantılar (Özel logonuz veya dataset bağlantıları gibi) Doğru şekilde halka açık yüz alan adınızla çözülür.
 
 :::not not not not
 Ayrı üretim ve QA ortamları kullanıyorsanız, tek bir PVC paylaşmak konusunda dikkatli olun. Bir ortamda önbelleklenen verileri değiştirmek hemen diğerini etkileyecektir. Bunu QA ve Production için dağıtımını kullanarak yönetiyoruz ve her overlay için alt katlayıcılar ekliyoruz. Bu, QA'da bir QA veri setleriyle test etmemizi sağlar. XML üretim dağıtımına dokunmadan önce.
@@ -210,7 +210,7 @@ spec:
 ```
 ---
 ## 4. Kusto ile Çevreleri Yönetin
-Dağıtımınız büyüdükçe, farklı ortamlar için bireysel YAML dosyalarını yönetmek (e.g., QA vs. Production) Hata-prone olur. Kustotion, bir "Base" yapılandırmasını tanımlamanıza ve ardından belirli ortamlar için ayar ayarları uygulamanıza izin verir. GitHub repository'nizde dosyaları aşağıdaki gibi organize edin:
+Dağıtımınız büyüdükçe, farklı ortamlar için bireysel YAML dosyaları yönetmek (e.g., QA vs. Production) Hata-prone olur. Kustotion, bir "Base" konfigürasyonunu tanımlamanıza ve ardından belirli ortamlar için ayar ayarları uygulamanıza izin verir. GitHub repository'nizde, dosyaları aşağıdaki gibi organize edin:
 
 ```text
 erddap/
@@ -237,7 +237,7 @@ erddap/
 Oluşturun `kustomizasyon.yaml` Tüm kaynakları toplamak ve özel kurulumunuzu haritalayın ve veri setlerini XML dosyalarını haritalayın. Bunlar senin içine geçecek ERDDAP™ Docker görüntüsü ne zaman konuşulduğunda, böylece stilize edebilirsiniz ERDDAP™ Sayfa ve GitHub repository'den veri setlerini ekleyin, izin verirken `Kusto` Onları dağıtımına haritalayın.
 
 #### Base Base ( `baz/kustomizasyon.ya ml` ) 
-Temel kustomizasyon sadece overlays boyunca paylaşılan temel kaynaklarınızı birleştirir. Üretime devam ediyoruz ` datasets.xml ` ve `Kurulum.xml` Temelde ve bunları QA'da test ettikten sonra güncellemek.
+Temel kustomizasyon sadece overlays boyunca paylaşılan temel kaynaklarınızı birleştirir. Üretime devam ediyoruz ` datasets.xml ` ve `Kurulum.xml` Temelde ve sadece QA'da test ettikten sonra bunları güncellemek.
 
 ```yaml
 apiVersion: kustomize.config.k8s.io/v1beta1
@@ -267,15 +267,15 @@ kaynaklar:
 - ingress.ya ml
 YapıMapGenerator:
 - Adı: kurulumu-xml
-Davranış: Değiştir # Bu override, QA URL'den logo bağlantısı ile yerel kurulum dosyasını kullanacak.
+Davranış: # Bu override, QA URL'den logo bağlantı ile yerel kurulum dosyasını kullanacak.
 dosyalar:
   - Kurulum.xml
 - Adı: datasets-xml
-Davranış: Değiştir # Bu override, QA dağıtımında veri setlerini xml güncellemek için yerel veri setlerini xml kullanacak.
+Davranış: # Bu override, QA dağıtımındaki datasets xml güncellemek için yerel veri setlerini kullanacak.
 dosyalar:
   -  datasets.xml 
 yamalar:
-- Yol: dağıtım. Ya ml
+- Yol: dağıtım.yaml
 Ad: qa-
 etiketler:
 - Seçiciler: gerçek
@@ -292,7 +292,7 @@ kaynaklar:
 - .././base
 - ingress.ya ml
 yamalar:
-- Yol: dağıtım. Ya ml
+- Yol: dağıtım.yaml
 ```
 
 :::info

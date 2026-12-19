@@ -1,19 +1,19 @@
-# Hogyan telepítsünk ERDDAP™ Kubernetes
+# Hogyan kell telepíteni ERDDAP™ a Kubernetesről
 
-telepítés ERDDAP™ A Kubernetes skálázható, ellenálló környezetet biztosít az adatkiszolgáló számára. Ez az útmutató lefedi a fogadóhoz szükséges alapvető összetevőket ERDDAP™ szabvány használata A Kubernetes megnyilvánul, beleértve a tartós tárolást, az alkalmazás telepítését, a hálózatépítést és az új adatkészletek létrehozását közvetlenül a klaszteren belül.
+Felszerelés ERDDAP™ a Kubernetes biztosítja a méretezhető, rugalmas környezet az adatszerver. Ez az útmutató a befogadáshoz szükséges alapvető alkotóelemeket tartalmazza. ERDDAP™ a szabványos Kubernetes manifeszteket használva, beleértve a tartós tárolás kezelését, az alkalmazás telepítését, a hálózatépítés konfigurálását, valamint az új adatkészlet XML generálását közvetlenül a klaszterből.
 
 ## Előfeltételek
-Mielőtt elkezdené, biztosítsa, hogy:
-- Egy futó Kubernetes klaszter
--  `Kubectl` telepítve és konfigurálva kommunikálni a klaszterével
-- A tartós volumen létrehozására alkalmas tároló szolgáltató (PV-k) 
-- A `setup.xml` és ` datasets.xml ` készen áll arra, hogy felszereljék
------
+Mielőtt elkezdené, győződjön meg róla, hogy:
+- A futó Kubernetes klaszter
+-  `kubektl` telepített és konfigurált kommunikálni a klaszter
+- Tartós térfogatú tárolóeszköz (PVs) 
+- A `szetup.xml` és ` datasets.xml ` használatra kész
+--- ---
 
-## 1. Állandó tárolás (PVC) 
- ERDDAP™ tartós tárolást igényel a cache fájlok, a logok és az állam fenntartásához a pod újraindításokon keresztül. Használjon egy `PersistentVolumeClaim`   (PVC) biztosítja, hogy a te `bigParentDirectory[szerkesztés]`   (ahol ERDDAP™ tárolja generált adatait) nem veszítik el, ha egy pod lemegy. Ez a mennyiség kapcsolódhat az adattároló helyéhez is, ahol a nyers adatfájlok élnek.
+## 1. Tartós tárolás (PVC) 
+ ERDDAP™ Tartós tárolást igényel a gyorsítótár fájljainak, naplóinak és a kapszula újraindításához. A `PersistentVolumeClaim`   (PVC) A `bigParentDirectory`   (ahol ERDDAP™ tárolja a generált adatokat) nem vész el, ha egy kabin lemegy. Ez a mennyiség összekapcsolható az Ön adattároló helyével, ahol a nyers adatfájlok élni fognak.
 
-Készítsen egy fájlt neve `pvc.yaml` mint így:
+Létrehoz egy fájl neve `pvc.yaml` így:
 ```yaml
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -28,22 +28,22 @@ spec:
       storage: 50Gi # Adjust based on your dataset sizes
 ```
 
-:::Tippek
- **Megjegyzés:** A tároló szolgáltatónak be kell hoznia a Kubernetes klaszterre vonatkozó mennyiségi követelést, és meg kell adnia a `tárolóClassName` mielőtt kapcsolatba léphetsz vele.
+:::csúcs
+ **Megjegyzés:** A raktározónak be kell állítania a Kubernetes klaszter volumenigénylését, és meg kell adnia a `storageClassName` mielőtt kapcsolatba lépnél vele.
 :::
 
-----
+-- --
 
-## 2. 2. 2. A ERDDAP™ Telepítés
-A telepítés manifesztálja a ERDDAP™ pod maga. Javasoljuk a hivatalos erddap / erddap Docker kép használatát hosszú távú támogatással.
+## 2. A ERDDAP™ Alkalmazás
+A telepítési lista kezeli a ERDDAP™ Pod magát. Javasoljuk a hivatalos erddap / erddap Docker kép használatát hosszú távú támogatással.
 
-:::Info
-2026 novemberétől, [v2.31.3](https://github.com/erddap/erddap/pkgs/container/erddap) volt a legújabb verzió. Bölcs dolog alkalmanként újratelepíteni a biztonsági sebezhetőségeket.
+:::információ
+2026 novemberétől, [v2.31.3.](https://github.com/erddap/erddap/pkgs/container/erddap) Ez volt a legújabb verzió. Bölcs dolog alkalmanként újra telepíteni, hogy lépést tartson a biztonsági sebezhetőségekkel.
 :::
 
-Ebben a konfigurációban a kulcsfontosságú környezeti változókat az időzóna beállításainak kezelésére injektáljuk, biztosítva, hogy a Tomcat rendelkezik a megfelelő olvasási / írási engedélyekkel a tárolási volumenhez, és elmondja ERDDAP™ hogyan kell megfelelően útvonalazni az URL-eket egy Kubernetes Ingress mögött. A PVC-t is felszereljük `/erddapData`   (az alapértelmezett `bigParentDirectory[szerkesztés]` ) ... A v2.31 óta a képbejegyzési pont fut `Chown - R` tovább `/usr/local/tomcat/content/erddap` és kilép a kudarcból, így az olvasó-only ConfigMaps ( `setup.xml` , ` datasets.xml ` ) nem lehet közvetlenül elhelyezni. Ehelyett egy `copy-config` init konténer szereli a ConfigMaps alatt `/erddap-config` és másolja mindkét fájlt a `tartalom/erddap` kötet a ERDDAP konténer kezdődik.
+Ebben a konfigurációban a legfontosabb környezeti változókat adjuk be az időzóna beállításainak kezeléséhez, biztosítjuk, hogy a Tomcat a megfelelő olvasási / írási jogosultsággal rendelkezzen a tárolási mennyiséghez, és ERDDAP™ hogyan kell megfelelően útvonalat URL, ha ül mögött egy Kubernetes Inference. A PVC-t is csatlakoztatjuk `/ erddapData`   (alapértelmezés `bigParentDirectory` ) . Mivel v2.31 a kép entrypoint fut `- R` on `/ usr / local / tomcat / content / erddap` és kilép a hiba, így az olvasó- csak konfigurációs Térképek ( `szetup.xml` , ` datasets.xml ` ) közvetlenül nem szerelhető fel. Ehelyett egy `copy- config` az init konténer a ConfigMaps alatt `/ erddap- config` és lemásolja mindkét fájlt a `tartalom / erddap` térfogat ERDDAP A tartály elindul.
 
-Készítsen egy fájlt neve `telepítés.yaml` :
+Létrehoz egy fájl neve `település.yaml` :
 
 ```yaml
 apiVersion: apps/v1
@@ -144,25 +144,25 @@ spec:
         configMap:
           name: datasets-xml
 ```
--  **TZ** : Beállítja az időzónát a Tomcat szervernek és ERDDAP™ logok.
+-  **TZ** : Beállítja az időzónát a Tomcat szerver és ERDDAP™ naplók.
 
--  **TOMCAT_USER_ID & TOMCAT_GROUP_ID** : Alapértelmezéssel, ERDDAP™ konténer fut Tomcat, mint egy adott felhasználó. Ha a /erddapData-hoz felszerelt tartós kötet egy másik felhasználó/csoportos azonosító tulajdonában van a tárhelyrendszerén, ERDDAP™ összeomlik az engedély megtagadott hibái miatt. Ezeknek a változóknak a beállítása Tomcat a megfelelő azonosítókkal fut.
+-  **TOMCAT _ FELHASZNÁLÓ _ ID & TOMCAT _ GROUP _ ID** : Alapértelmezés szerint ERDDAP™ konténer fut Tomcat, mint egy adott felhasználó. Ha a / erddapData-ra szerelt állandó mennyiség egy másik felhasználó / csoport azonosítója tulajdonában van a gazdatesttároló rendszeren, ERDDAP™ a visszautasított hibák miatt összeomlik. Ezen változók beállítása kényszeríti a Tomcat-ot, hogy futtassa a megfelelő személyiket.
 
-    :::Tippek
-Keresse meg az UID felhasználóját a szerveren, ahol az NFS-hegy ilyen: `id -u <your-user_name> ` ... Ez visszaadja a szükséges számértéket.
+    :::csúcs
+Keresse meg a felhasználó UID a szerver, ahol az NFS mount ilyen: `ed <your-user_name> ` Ez vissza fogja adni a szükséges numerikus értéket.
     :::
 
--  ** ERDDAP _baseUrl & ERDDAP _baseHttps Url** : Mikor ERDDAP™ fut Kubernetes mögött egy Szolgáltatás és egy Ingress, Tomcat úgy gondolja, hogy ez szolgálja a forgalom a helyi:8080. Ezek a változók felülírják ERDDAP Belső URL-generáció, így linkek (mint az Ön egyedi logója vagy adatkészlet linkjei) helyesen oldja meg a nyilvánosan néző domain nevét.
+-  ** ERDDAP _ baseUrl & ERDDAP _ baseHttpsUrl** : Mikor ERDDAP™ fut Kubernetes mögött egy szolgáltatás és egy Ingrid, Tomcat úgy gondolja, hogy szolgálja a forgalmat localhost: 8080. Ezek a változók felülbírálják ERDDAP a belső URL generáció, hogy kapcsolódjon (mint az egyedi logó vagy adatkészlet linkek) Helyesen oldja fel a publikusra néző domain nevét.
 
 :::Megjegyzés
-Ha külön termelési és QA környezetet futtat, óvatos legyen az egyetlen PVC megosztása. A sütött adatok egy környezetben történő módosítása vagy törlése azonnal hatással lesz a másikra. Ezt a telepítési átfedések alkalmazásával kezeljük a QA-t és a termelést, és minden átfedéshez alkatrészeket adunk hozzá. Ez lehetővé teszi számunkra, hogy teszteljük a QA-t egy QA adatkészlettel. XML, mielőtt megérinti a termelési telepítést.
+Ha Ön fut külön Termelés és QA környezetben, legyen óvatos a megosztás egyetlen PVC. Az egyik környezetben tárolt adatok módosítása vagy törlése azonnal hatással lesz a másikra. Ezt a QA és a Termelés telepítési kereteinek használatával, valamint alkönyvtárak hozzáadásával oldjuk meg. Ez lehetővé teszi számunkra, hogy teszteljük a QA-t egy QA adattárral. XML, mielőtt megérintené a gyártás telepítését.
 :::
 ---
 
-## 3. 3. 3. Hálózat: Szolgáltatás és Ingress
-Lásd ki ERDDAP™ pod az internetre, szüksége van egy Szolgáltatásra, hogy belső klaszterforgalmat irányítson, és egy Ingress csatlakoztassa a nyilvános DNS-nevhez.
+## 3. Hálózat: Szolgáltatás és intolerancia
+Hogy felfedje a ERDDAP™ pod az internetre, szükséged van egy Szolgáltatásra a belső klaszterforgalom irányításához, és egy Ingrid-re, hogy egy nyilvános DNS névhez kösse.
 
-Készítsen egy fájlt neve `Szolgáltatás.yaml` :
+Létrehoz egy fájl neve `service.yaml` :
 ```yaml
 apiVersion: v1
 kind: Service
@@ -178,7 +178,7 @@ spec:
       targetPort: 8080
 ```
 
-Készítsen egy fájlt neve `ingress.yaml` :
+Létrehoz egy fájl neve `ingress.yaml` :
 ```yaml
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -209,8 +209,8 @@ spec:
               name: http
 ```
 ---
-## 4. 4. Környezetek kezelése Kustomize-val
-Ahogy a telepítés növekszik, kezeli az egyes YAML fájlokat különböző környezetekben (pl. QA vs. Production) hiba-prone. A Kustomize lehetővé teszi, hogy meghatározza a "Base" konfigurációt, majd alkalmazza az "Overlays"-t, hogy tweak beállításokat tegyen specifikus környezetekhez. A GitHub repository, szervezze a fájlokat a következőképpen:
+## 4. Kezelése környezet Kustomize
+Ahogy a telepítés növekszik, kezelése egyéni YAML fájlokat különböző környezetben (Például, QA vs. Termelés) Elfajul. Kustomize lehetővé teszi, hogy meghatározza az "alap" konfiguráció, majd alkalmazza az "Overlays" a tweak beállítások adott környezetben. A GitHub adattárában az alábbiak szerint szervezze meg a fájlokat:
 
 ```text
 erddap/
@@ -234,10 +234,10 @@ erddap/
         └── kustomization.yaml
 ```
 
-Hozzon létre `kustomization.yaml` fájl gyűjteni az összes erőforrást, és térképezze fel a szokásos telepítési és adatkészletek XML fájlokat. Ezek áthaladnak a tiédbe ERDDAP™ Docker kép, amikor telepítve van, így stílusban lehet ERDDAP™ oldal és adjon hozzá adatkészleteket a GitHub repository-ból, miközben hagyja `kustomize` térképezze őket a telepítéshez.
+A `kustomization.yaml` file az összes forrás összegyűjtéséhez és az egyedi beállítások és adatkészletek XML fájljainak feltérképezéséhez. Ezek átkerülnek a... ERDDAP™ Dokkoló kép telepítés után, így a stílus ERDDAP™ page and add datasets from your GitHub repository while let `kustomize` Térkép őket a bevetéshez.
 
-#### Alap ( `alap/kustomization.yaml` ) 
-A bázis kustomizáció egyszerűen megfosztja az alapvető erőforrásait a tétek során. Megtartjuk a termelést ` datasets.xml ` és `setup.xml` bázisban és csak frissítse ezeket a QA tesztelése után.
+#### Alap ( `bázis / kustomization.yaml` ) 
+Az alap kustomization egyszerűen összekapcsolja az alapvető erőforrások megosztva a overlays. Megtartjuk a termelést. ` datasets.xml ` és `szetup.xml` a bázison, és csak frissíteni ezeket után vizsgálat QA.
 
 ```yaml
 apiVersion: kustomize.config.k8s.io/v1beta1
@@ -259,40 +259,40 @@ The overlay points to the base and adds environment-specific changes to allow te
 
 Here's an example of the QA overlay that patches onto base:
 ```yaml
-apiVersion: kustomize.config.k8s.io/v1beta1
-kedves: Kustomization
+apiVersion: kustomize.config.k8s.io / v1beta1
+fajta: Kustomization
 névtér: <your-erddap-namespace> 
-források:
-- ../..
+erőforrások:
+- .. /.. / bázis
 - ingress.yaml
-ConigMapGenerator:
-- név: setup-xml
-viselkedés: helyettesítse # Ez a túllépés a helyi beállítási fájlt a QA URL logó linkjével fogja használni.
+konfiguráló:
+- név: setup- xml
+Viselkedés: a # Ez a felülírás a helyi beállítási fájlt fogja használni a QA URL logó linkjével.
 fájlok:
-  - setup.xml
-- név: datasets-xml
-viselkedés: helyettesítse # Ez a túllépés a helyi adatkészleteket xml-t fogja használni a QA telepítésben lévő adatkészletek frissítésére.
+  - szetup.xml
+- név: datasets- xml
+viselkedés: helyettesíti # Ez a felülírás a helyi adatok xml frissítésére az adatok xml a QA telepítés.
 fájlok:
   -  datasets.xml 
-Foltok:
-- út: telepítés. yaml
-NamePrefix: Qa-
+tapasz:
+- útvonal: telepítés.
+namePrefix: qa-
 címkék:
-- Telepítők: igaz
-párok:
-környezet: Qa
+- A kiválasztók közé tartoznak: igaz
+pár:
+környezet: qa
 ```
 
 And here's the corresponding Production `kustomization`:
 ```yaml
-apiVersion: kustomize.config.k8s.io/v1beta1
-kedves: Kustomization
+apiVersion: kustomize.config.k8s.io / v1beta1
+fajta: Kustomization
 névtér: <your-erddap-namespace> 
-források:
-- ../..
+erőforrások:
+- .. /.. / bázis
 - ingress.yaml
-Foltok:
-- út: telepítés. yaml
+tapasz:
+- útvonal: telepítés.
 ```
 
 :::info

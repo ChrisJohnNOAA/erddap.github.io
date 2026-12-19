@@ -1,6 +1,6 @@
 # Comment déployer ERDDAP™ sur Kubernetes
 
-Déploiement ERDDAP™ sur Kubernetes fournit un environnement évolutif et résistant pour votre serveur de données. Ce guide couvre les éléments essentiels nécessaires à l'accueil ERDDAP™ utilisant la norme Kubernetes manifeste, y compris la gestion du stockage persistant, le déploiement de l'application, la configuration du réseau et la génération de nouveaux XML de jeux de données directement à partir du cluster.
+Déploiement ERDDAP™ sur Kubernetes fournit un environnement évolutif et résistant pour votre serveur de données. Le présent guide porte sur les éléments essentiels nécessaires pour accueillir ERDDAP™ à l'aide de manifestes Kubernetes standard, y compris la gestion du stockage persistant, le déploiement de l'application, la configuration du réseau et la production de nouveaux XML de jeux de données directement à partir du cluster.
 
 ## Préalables
 Avant de commencer, assurez-vous :
@@ -38,10 +38,10 @@ spec:
 Le manifeste de déploiement gère ERDDAP™ C'est lui-même. Nous vous recommandons d'utiliser l'image officielle erddap/erddap Docker avec un support à long terme.
 
 :::Informations
-En novembre 2026, [v2.31.3](https://github.com/erddap/erddap/pkgs/container/erddap) était la dernière version. Il est sage de redéployer à l'occasion pour suivre les vulnérabilités en matière de sécurité.
+En novembre 2026, [v2.31.3](https://github.com/erddap/erddap/pkgs/container/erddap) était la dernière version. Il est sage de redéployer à l'occasion pour faire face aux vulnérabilités en matière de sécurité.
 :::
 
-Dans cette configuration, nous injectons des variables d'environnement clés pour gérer les paramètres de fuseau horaire, nous nous assurons que Tomcat a les permissions correctes de lecture/écriture pour le volume de stockage, ERDDAP™ comment effectuer correctement l'acheminement des URLs quand vous êtes assis derrière un Kubernetes Ingress. Nous montons également le PVC pour `/erddapDonnées`   (par défaut `BigParent Directory` ) . Depuis v2.31 le point d'entrée de l'image tourne `Chown -R` le `/usr/local/tomcat/content/erddap` et sort en cas d'échec, donc la lecture seule ConfigMaps ( `configuration.xml` , ` datasets.xml ` ) ne peut pas y être monté directement. Au lieu de cela, `copy-config` le conteneur init monte les ConfigMaps sous `/erddap-config` et copie les deux fichiers dans le `contenu/rddap` volume avant ERDDAP Le conteneur commence.
+Dans cette configuration, nous injectons des variables d'environnement clés pour gérer les paramètres de fuseau horaire, nous nous assurons que Tomcat a les permissions correctes de lecture/écriture pour le volume de stockage, et disons ERDDAP™ comment effectuer correctement l'acheminement des URL quand vous êtes assis derrière un Kubernetes Ingress. Nous montons également le PVC pour `/erddapDonnées`   (par défaut `BigParent Directory` ) . Depuis v2.31 le point d'entrée de l'image tourne `Chown -R` le `/usr/local/tomcat/content/erddap` et sort en cas d'échec, donc la lecture seule ConfigMaps ( `configuration.xml` , ` datasets.xml ` ) ne peut pas y être monté directement. Au lieu de cela, `copy-config` le conteneur init monte les ConfigMaps sous `/erddap-config` et copie les deux fichiers dans le `contenu/rddap` volume avant ERDDAP Le conteneur commence.
 
 Créer un fichier nommé `déploiement.yaml` :
 
@@ -146,20 +146,20 @@ spec:
 ```
 -  **TZ** : Définit le fuseau horaire du serveur Tomcat et ERDDAP™ Des journaux.
 
--  **TOMCAT_USER_ID & TOMCAT_GROUP_ID** : Par défaut, ERDDAP™ conteneur fonctionne Tomcat comme un utilisateur spécifique. Si le volume persistant monté sur /erddapData appartient à un autre identifiant utilisateur/groupe sur votre système de stockage hôte, ERDDAP™ s'écrasera en raison d'erreurs de permission refusées. Réglage de ces variables force Tomcat à exécuter avec les ID correspondants.
+-  **TOMCAT USER ID & TOMCAT GROUP ID** : Par défaut, le ERDDAP™ conteneur fonctionne Tomcat comme un utilisateur spécifique. Si le volume persistant monté sur /erddapData appartient à un autre identifiant utilisateur/groupe sur votre système de stockage hôte, ERDDAP™ s'écrasera en raison d'erreurs de permission refusées. Réglage de ces variables force Tomcat à exécuter avec les ID correspondants.
 
     :::pointe
 Trouvez votre UID utilisateur sur le serveur où le montage NFS est comme ceci: `id -u <your-user_name> ` . Cela retournera la valeur numérique dont vous avez besoin.
     :::
 
--  ** ERDDAP _baseUrl & ERDDAP _baseHttps Autres** : Quand ERDDAP™ tourne à Kubernetes derrière un Service et une Ingress, Tomcat pense qu'il dessert le trafic sur localhost:8080. Ces variables remplacent ERDDAP La génération interne d'URL pour que les liens (comme votre logo personnalisé ou vos liens dataset) résoudre correctement votre nom de domaine public.
+-  ** ERDDAP baseUrl & ERDDAP baseHttpsUrl** : Quand ERDDAP™ tourne à Kubernetes derrière un Service et une Ingress, Tomcat pense qu'il dessert le trafic sur localhost:8080. Ces variables remplacent ERDDAP La génération interne d'URL pour que les liens (comme votre logo personnalisé ou vos liens dataset) corrigez correctement votre nom de domaine public.
 
 :::Remarque
 Si vous utilisez des environnements de production et d'AQ séparés, soyez prudents quant au partage d'un seul PVC. Modifier ou supprimer les données mises en cache dans un environnement affectera immédiatement l'autre. Nous gérons cela en utilisant des superpositions de déploiement pour QA et Production et en ajoutant des sous-dossiers pour chaque superposition. Cela nous permet de tester sur QA avec un ensemble de données QA. XML avant de toucher le déploiement de la production.
 :::
 ---
 
-## 3. Réseautage : Service et entrée
+## 3. Réseautage: service et entrée
 Pour exposer votre ERDDAP™ pod sur le web, vous avez besoin d'un Service pour acheminer le trafic de cluster interne, et d'un Ingress pour le lier à un nom DNS public.
 
 Créer un fichier nommé `Service.yaml` :
@@ -210,7 +210,7 @@ spec:
 ```
 ---
 ## 4. Gestion des environnements avec Kustomize
-Au fur et à mesure que votre déploiement augmente, gérer des fichiers YAML individuels pour différents environnements (Par exemple, QA vs Production) devient sujet à erreur. Kustomize vous permet de définir une configuration "Base" puis d'appliquer "Overlays" pour modifier les paramètres pour des environnements spécifiques. Dans votre dépôt GitHub, organisez les fichiers comme suit :
+À mesure que votre déploiement se développe, gérer des fichiers YAML individuels pour différents environnements (Par exemple, QA vs Production) devient sujet à erreur. Kustomize vous permet de définir une configuration "Base" puis d'appliquer "Overlays" pour modifier les paramètres pour des environnements spécifiques. Dans votre dépôt GitHub, organisez les fichiers comme suit :
 
 ```text
 erddap/
@@ -237,7 +237,7 @@ erddap/
 Créer la `kustomisation.yaml` fichier pour collecter toutes les ressources et mapper vos fichiers XML personnalisés de configuration et de données. Ils seront transmis dans votre ERDDAP™ Image Docker lors du déploiement afin que vous puissiez styler votre ERDDAP™ page et ajouter des ensembles de données de votre dépôt GitHub tout en laissant `kustomize` les cartographier à votre déploiement.
 
 #### Base ( `base/kustomisation.yaml` ) 
-La kustomisation de base regroupe simplement vos ressources de base partagées entre les recouvrements. Nous gardons la production ` datasets.xml ` et `configuration.xml` dans la base et ne mettre à jour ces derniers qu'après les essais sur l'AQ.
+La kustomisation de base regroupe simplement vos ressources de base partagées entre les recouvrements. Nous gardons la production ` datasets.xml ` et `configuration.xml` dans la base et ne les mettre à jour qu'après les essais sur l'AQ.
 
 ```yaml
 apiVersion: kustomize.config.k8s.io/v1beta1
@@ -267,15 +267,15 @@ ressources :
 - ingress.yaml
 configMapGenerator:
 - nom : setup-xml
-comportement: remplacer # Cette substitution utilisera le fichier de configuration local avec le lien logo de l'URL QA.
+Comportement : remplacer # Cette redéfinition utilisera le fichier de configuration local avec le lien logo de l'URL QA.
 fichiers & #160;:
   - configuration.xml
 - nom: datasets-xml
-comportement: remplacer # Cette redéfinition utilisera les ensembles de données locaux xml pour mettre à jour les ensembles de données xml dans le déploiement de QA.
+Comportement : remplacer # Cette redéfinition utilisera les ensembles de données locaux xml pour mettre à jour les ensembles de données xml dans le déploiement QA.
 fichiers & #160;:
   -  datasets.xml 
 correctifs & #160;:
-- chemin: déploiement. l'anémie
+- chemin : déploiement.yaml
 NomPréfixe : qa-
 étiquettes:
 - inclusSélecteurs: true
@@ -292,7 +292,7 @@ ressources :
 - ../../base
 - ingress.yaml
 correctifs & #160;:
-- chemin: déploiement. l'anémie
+- chemin : déploiement.yaml
 ```
 
 :::info
